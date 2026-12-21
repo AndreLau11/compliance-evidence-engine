@@ -62,3 +62,11 @@ Invoke-EvidenceRun -CalendarPath .\controls.example.json -AwsInvoker $fake -Cont
 | `ec2-keypairs-inventory` | Key pairs EC2, edad y si alguna instancia los usa | `regions` (`["us-east-1"]`), `maxAgeDays` (365) | `ec2-keypairs.csv`, `summary.md` |
 
 Todos aceptan además `region` y `awsProfile` (perfil de la CLI).
+
+## Recolector de la revisión de accesos
+
+| Recolector | Qué lee | Parámetros (por defecto) | Archivos |
+|---|---|---|---|
+| `access-review-aws-iam` | Reporte de credenciales de IAM, políticas adjuntas y etiquetas de cada usuario, y `get-account-summary` | `accountName` (`aws-account`), `privilegedPolicies` (`["AdministratorAccess"]`), `ownerTagKey` (`owner`) | `cloud-iam-users.csv`, `root-summary.csv`, `summary.md` |
+
+No es un control más del calendario: produce las entradas `cloud` y `root` del módulo de **revisión trimestral de accesos** (ver el README principal). Se puede correr con `Start-AccessReview -CollectAws -InputPath <carpeta>` o como cualquier recolector. Solo lee (`iam:Generate/GetCredentialReport`, `ListAttachedUserPolicies`, `ListUserTags`, `GetAccountSummary`) y solo evalúa las políticas adjuntas directo al usuario.

@@ -12,7 +12,7 @@ Un motor en PowerShell que, según un calendario de controles (ISO 27001 / SOC 2
 ![ISO 27001](https://img.shields.io/badge/ISO%2027001-evidencias%20de%20controles-0b5ed7)
 ![Solo lectura](https://img.shields.io/badge/AWS-solo%20lectura-2ea44f)
 
-[Qué hace](#-qué-hace-en-30-segundos) · [Piezas](#-qué-hace-cada-pieza) · [Ejemplo](#-así-se-ve) · [Inicio rápido](#-inicio-rápido) · [Configuración](#%EF%B8%8F-configuración) · [Cómo funciona](#-cómo-funciona) · [Permisos](#-permisos-iam-mínimos) · [Decisiones](#-decisiones-de-diseño) · [FAQ](#-faq)
+[Qué hace](#-qué-hace-en-30-segundos) · [Piezas](#-qué-hace-cada-pieza) · [Ejemplo](#-así-se-ve) · [Inicio rápido](#-inicio-rápido) · [Configuración](#%EF%B8%8F-configuración) · [Cómo funciona](#-cómo-funciona) · [Revisión de accesos](#-revisión-trimestral-de-accesos-access-review) · [Permisos](#-permisos-iam-mínimos) · [Decisiones](#-decisiones-de-diseño) · [FAQ](#-faq)
 
 </div>
 
@@ -57,6 +57,8 @@ Todo es **solo lectura**: ningún recolector crea, cambia ni borra nada en AWS.
 | `Get-EvidenceStatus` | `Overdue` / `DueToday` / `UpToDate` / `NotStarted`, más cuándo toca el siguiente y qué viene pronto. Objetos o nota Markdown (`-AsMarkdown`). |
 | `Send-EvidenceNotification` | Avisa lo vencido y lo próximo por un proveedor enchufable: **File**, **Smtp**, **Outlook** (COM, borrador por defecto) o **Custom** (tu scriptblock). |
 | `Install-EvidenceSchedule` | Crea tareas del Programador de Windows derivadas del calendario, con `-WhatIf`. `-Uninstall` las quita. |
+| `Start-AccessReview` / `Complete-AccessReview` | **Revisión trimestral de accesos**: solicitudes a los dueños de cada sistema (Markdown, `.eml` o borrador de Outlook; nunca envía) y cierre con cruce contra el registro fuente, hallazgos, seguimiento del ciclo anterior y sello SHA-256. Ver [la sección](#-revisión-trimestral-de-accesos-access-review). |
+| `Get-AccessReviewFinding`, `Get-AccessReviewCalendar`, `Find-AccessReviewExport` | Evaluar una carpeta de exports sin escribir nada, fechas de los ciclos y detección de cada export por sus columnas. |
 | `collectors/*.ps1` | **Plugins** de solo lectura. Incluidos: `iam-unused-credentials`, `backup-verification`, `ec2-keypairs-inventory`. Contrato en [`collectors/README.md`](collectors/README.md). |
 
 ## 📸 Así se ve
@@ -213,14 +215,17 @@ src/ComplianceEvidence/
   ComplianceEvidence.psd1 / .psm1
   Public/    Get-EvidenceCalendar, Get-EvidenceDueControls, Invoke-EvidenceRun, Invoke-EvidenceRetry,
              Test-EvidenceIntegrity, New-EvidenceIndex, Get-EvidenceStatus, Send-EvidenceNotification,
-             Install-EvidenceSchedule
+             Install-EvidenceSchedule, Start-AccessReview, Complete-AccessReview, Get-AccessReviewFinding,
+             Get-AccessReviewCalendar, Find-AccessReviewExport
   Private/   calendario (período, ocurrencias), candado y estado, corrida de un control,
-             proveedores de aviso, XML de tareas
-collectors/  iam-unused-credentials, backup-verification, ec2-keypairs-inventory, _common.ps1, README.md
-scripts/     Invoke-Evidence.ps1 (entrada de las tareas), Invoke-Tests.ps1
+             proveedores de aviso, XML de tareas, revisión de accesos (config, exports, reglas, informe y sello)
+collectors/  iam-unused-credentials, backup-verification, ec2-keypairs-inventory, access-review-aws-iam, _common.ps1, README.md
+scripts/     Invoke-Evidence.ps1 (entrada de las tareas), Invoke-AccessReview.ps1, Invoke-Tests.ps1
 tests/       Pester 5: calendario, corrida y candado, integridad, índice, estado, recolectores,
-             instalador, notificaciones, demo, higiene
-examples/    Invoke-Demo.ps1 y sample-output/ (salida real de la demo, versionada)
+             instalador, notificaciones, demo, higiene, revisión de accesos
+examples/    Invoke-Demo.ps1 y sample-output/ (salida real de la demo, versionada);
+             access-review/ (datos ficticios, demo y su salida de muestra)
+access-review.example.json   configuración de ejemplo de la revisión de accesos
 ```
 
 Lo que genera una corrida, bajo `-Root`:
@@ -268,6 +273,122 @@ flowchart LR
 
 Es un `.ps1` con cuatro parámetros fijos y un objeto de retorno; el motor se encarga de sellar, reintentar y reportar. El contrato completo, con un esqueleto, está en [`collectors/README.md`](collectors/README.md).
 
+## 🔑 Revisión trimestral de accesos (`access-review`)
+
+Módulo para el control de **revisión de derechos de acceso**: cada trimestre se le pide a los dueños de cada sistema el listado real de cuentas, se **cruza contra el registro fuente** (el *source of truth*: quién debería tener qué) y se obtiene una lista de hallazgos con severidad, acción y responsable. Todo queda sellado con SHA-256 en el mismo `manifest.json` que usan los demás controles, así que `Test-EvidenceIntegrity` y `New-EvidenceIndex` lo verifican e indexan sin cambios.
+
+**Controles que cubre:** ISO/IEC 27001:2022 **A.5.18** (derechos de acceso) y **A.8.2** (accesos privilegiados); SOC 2 **CC6.2** (alta y baja de acceso) y **CC6.3** (revisión y retiro de acceso).
+
+### Flujo
+
+```mermaid
+flowchart LR
+    CAL[access-review.json<br/>calendario + dueños] --> S[Start-AccessReview<br/>1er lunes feb/may/ago/nov]
+    S --> REQ[una solicitud por dueño<br/>.md / .eml / borrador Outlook<br/>plazo: 10 días hábiles]
+    REQ --> OWN[los dueños responden<br/>con sus exportaciones CSV]
+    COL[collector access-review-aws-iam<br/>solo lectura] -.-> OWN
+    OWN --> C[Complete-AccessReview<br/>día del plazo]
+    C --> ARC[archiva las respuestas]
+    ARC --> DET[detecta cada export<br/>por sus columnas]
+    DET --> X[cruce por persona<br/>contra el registro fuente]
+    X --> F[reglas de hallazgos<br/>+ seguimiento del ciclo anterior]
+    F --> OUT[findings.csv, followup.csv,<br/>cross-check.csv, summary.md]
+    OUT --> SEAL[manifest.json SHA-256<br/>al generar]
+```
+
+1. **Start** (`Start-AccessReview`): por cada dueño arma **una solicitud** con los sistemas que administra, las columnas que debe traer cada export y la fecha límite (N días hábiles, con feriados configurables). La entrega es intercambiable: `File` (Markdown, portable), `Eml` (`.eml` con `X-Unsent: 1`, se abre como borrador en cualquier cliente) u `Outlook` (borrador por COM, solo Windows). **Nunca envía nada**: un humano revisa y manda. Es idempotente por período (un dueño ya solicitado se salta; `-Force` repite). Con `-CollectAws` también corre el recolector de IAM.
+2. **Close** (`Complete-AccessReview`): copia las respuestas de una carpeta a `evidence/<control>/<fecha>/responses` (nunca sobrescribe), **detecta cada export por su contenido** (columnas, no nombre de archivo), cruza, aplica las reglas, hace el **seguimiento del ciclo anterior** (*Corregido* / *Persiste* / *No verificable con estos datos*) y sella la carpeta. Lo que falta o no se reconoce queda como **`NO EVIDENCE`** / `UNRECOGNIZED_FILE`, nunca como "cumple".
+
+```powershell
+Import-Module ./src/ComplianceEvidence
+Copy-Item access-review.example.json access-review.json      # dueños, sistemas, dominios, calendario
+
+Get-AccessReviewCalendar -ConfigPath ./access-review.json -Year 2027           # fechas de inicio y plazo
+
+# Start: sin -DryRun escribe las solicitudes y las sella (nada se envía)
+Start-AccessReview -ConfigPath ./access-review.json -Root D:\evidencias -Provider Eml -DryRun
+Start-AccessReview -ConfigPath ./access-review.json -Root D:\evidencias -Provider Eml
+
+# Close: -InputPath = carpeta donde se guardaron las respuestas de los dueños
+Complete-AccessReview -ConfigPath ./access-review.json -Root D:\evidencias -InputPath D:\respuestas\2027-Q1
+Get-AccessReviewFinding -Path D:\respuestas\2027-Q1 -ConfigPath ./access-review.json   # solo evalúa, no escribe
+
+Test-EvidenceIntegrity -Root D:\evidencias                                       # ¿alguien tocó algo?
+./scripts/Invoke-AccessReview.ps1 -Phase Close -Config ./access-review.json -Root D:\evidencias -InputPath D:\respuestas\2027-Q1
+./examples/access-review/Invoke-AccessReviewDemo.ps1                             # demo offline con datos ficticios
+```
+
+`Complete-AccessReview` deja, bajo `evidence/<control>/<fecha>/`:
+
+| Archivo | Contenido |
+|---|---|
+| `findings.csv` | Hallazgos con `Id`, `Severity`, `Rule`, `System`, `Subjects`, `Finding`, `Action`, `Owner`, `Source` y tres columnas **vacías** (`Status`, `ClosedOn`, `ClosureEvidence`) para quien los cierre. |
+| `followup.csv` | Cada hallazgo del ciclo anterior con su estado hoy y el detalle. |
+| `cross-check.csv` | Una fila por persona y sistema: registrado vs. real, y el resultado. |
+| `accounts-normalized.csv` | Todas las cuentas leídas, ya normalizadas y con la persona que se les asignó. |
+| `summary.md` | Veredicto por sistema (`COMPLIANT`, `FINDINGS`, `NON-COMPLIANT`, `NO EVIDENCE`), hallazgos y seguimiento. |
+| `responses/` | Copia exacta de lo recibido. |
+| `manifest.json` | SHA-256 de todo lo anterior, calculado **al generar**. Una carpeta sellada no se edita: otra corrida crea `fecha_2`. |
+
+### Qué se detecta (por las columnas)
+
+| Export | Columnas que lo identifican | Ejemplo de sistema |
+|---|---|---|
+| `registry` | `person`, `status`, `access` (`"Sistema: rol, rol; Sistema: rol"`) | registro de accesos de RR. HH. |
+| `directory` | `upn`, `mfa_status` | directorio de identidad / correo |
+| `tickets` | `email`, `user_status`, `last_seen_*` | gestor de tickets / wiki |
+| `code` | `login`, `tfa_enabled` | alojamiento de código |
+| `edge` | `email`, `two_factor` | consola de DNS / CDN |
+| `cloud` | `person`, `privileged`, `account`, `type` (`SSO` o `IAM`) | cuentas de nube |
+| `root` | `AccountMFAEnabled`, `AccountAccessKeysPresent` | resumen de la cuenta root |
+
+### Reglas de hallazgos
+
+| Severidad | Regla | Qué detecta |
+|---|---|---|
+| Crítica | `TERMINATED_ACTIVE` | Baja en el registro con la cuenta aún activa. |
+| Crítica | `ROOT_NO_MFA` / `ROOT_ACCESS_KEY` | Root sin MFA o con access key. |
+| Alta | `NO_MFA` | Cuenta activa sin MFA / 2FA (incluye usuarios IAM con consola). |
+| Alta | `ADMIN_DIRECT_NOT_REGISTERED` | Acceso privilegiado asignado directo y no registrado. |
+| Alta | `PRIVILEGED_SERVICE_NO_OWNER` | Cuenta de servicio / IAM privilegiada sin responsable. |
+| Media | `NOT_IN_REGISTRY` | Cuenta activa que no corresponde a nadie del registro (acceso no registrado en la fuente). |
+| Media | `ACCESS_NOT_REGISTERED`, `ADMIN_NOT_REGISTERED` | La persona existe, pero el registro no lista ese sistema o ese rol de administrador. |
+| Media | `ADMIN_UNUSED`, `SERVICE_UNUSED` | Administradores o cuentas de servicio sin uso por más de `staleDays` (90). |
+| Media | `SERVICE_NO_OWNER` | Cuenta de servicio / IAM sin responsable. |
+| Baja | `UNUSED_STALE` | Cuentas sin actividad por más de `staleDays`. |
+| Baja | `LEGACY_DOMAIN` | Correo en un dominio antiguo o fuera de los dominios corporativos. |
+| Baja | `REGISTERED_NO_ACCOUNT` | El registro lista un sistema pero no se encontró cuenta (¿mapa de personas?). |
+| Limitación | `NO_EVIDENCE`, `UNRECOGNIZED_FILE`, `NO_ROOT_SUMMARY` | Falta un export, un archivo no se reconoce o no hay resumen de root: ese sistema **no se evaluó**. |
+
+**Cruce persona a cuenta:** primero un CSV opcional (`-PersonMap`: `pattern` + una columna por sistema; `-` = "no tiene cuenta ahí") y, si no, coincidencia automática por tokens del nombre. Solo se asigna cuando es **única en los dos sentidos**; un caso ambiguo se reporta en vez de adivinarse.
+
+### Configuración (`access-review.example.json`)
+
+```json
+{
+  "calendar": { "months": [2, 5, 8, 11], "weekday": "monday", "dueBusinessDays": 10, "holidays": [] },
+  "rules": { "staleDays": 90, "corporateDomains": ["example.com"], "legacyDomains": ["example.net"] },
+  "channel": { "provider": "Eml", "from": "access-review@example.com" },
+  "owners": [ { "id": "alice", "name": "Alice Example", "email": "alice@example.com" } ],
+  "registry": { "label": "HR access registry", "owner": "carol" },
+  "systems": [ { "id": "directory", "label": "Identity directory", "type": "directory", "owner": "alice" } ]
+}
+```
+
+Un sistema por tipo de export (`directory`, `tickets`, `code`, `edge`, `cloud`). Todos los datos de ejemplo del repositorio son ficticios (`example.com`, Alice y Bob).
+
+### Recolector de AWS (solo lectura)
+
+`collectors/access-review-aws-iam.ps1` produce los exports `cloud` y `root` de una cuenta: usuarios IAM (consola, MFA, keys activas, último uso, etiqueta `owner`, política privilegiada) y el resumen de la cuenta root. Usa `iam:GenerateCredentialReport`, `GetCredentialReport`, `ListAttachedUserPolicies`, `ListUserTags` y `GetAccountSummary`, con la misma capa AWS inyectable que los demás recolectores (y por eso se prueba sin cuenta).
+
+### Límites conocidos
+
+- Los exports se leen como **CSV**; si un sistema solo da captura de pantalla, queda `NO EVIDENCE` hasta que alguien la transcriba.
+- El canal `Outlook` solo crea **borradores** y requiere Windows; no lee la bandeja de entrada: las respuestas se guardan en una carpeta y de ahí se archivan.
+- El recolector evalúa solo las políticas adjuntas **directo al usuario** IAM (no las de grupos) y no cubre IAM Identity Center (esas asignaciones se entregan en el export `cloud`, tipo `SSO`).
+- El sello detecta cambios, no es una firma; para valor legal guarda el hash del `manifest.json` por otra vía (un correo a ti mismo, *object lock*).
+- Las reglas son un punto de partida: detectan lo que el export permite ver y no sustituyen la decisión de quien aprueba cada acceso.
+
 ## 🔒 Permisos IAM mínimos
 
 El rol o *permission set* con el que corras los recolectores incluidos necesita **solo lectura**:
@@ -293,7 +414,7 @@ El rol o *permission set* con el que corras los recolectores incluidos necesita 
 }
 ```
 
-`iam:GenerateCredentialReport` solicita la generación del reporte (no cambia ningún recurso). Cada recolector declara sus permisos en `-Describe` (`RequiredPermissions`). Si recortas la política, el control afectado queda `FAILED` con el error de AWS, en vez de fallar en silencio. El motor no necesita permisos de AWS: los hashes, el índice y el estado son locales.
+`iam:GenerateCredentialReport` solicita la generación del reporte (no cambia ningún recurso). El recolector `access-review-aws-iam` agrega `iam:ListAttachedUserPolicies`, `iam:ListUserTags` e `iam:GetAccountSummary` (también solo lectura). Cada recolector declara sus permisos en `-Describe` (`RequiredPermissions`). Si recortas la política, el control afectado queda `FAILED` con el error de AWS, en vez de fallar en silencio. El motor no necesita permisos de AWS: los hashes, el índice y el estado son locales.
 
 ## 🧩 Decisiones de diseño
 
