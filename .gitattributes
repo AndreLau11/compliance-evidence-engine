@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# Sample evidence is hashed: never normalise its line endings
+examples/sample-output/** -text

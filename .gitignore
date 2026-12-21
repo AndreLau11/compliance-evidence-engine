@@ -1,0 +1,29 @@
+# Real configuration (the example is committed, yours is not)
+/controls.json
+/controls.local.json
+*.local.json
+.env
+
+# Real outputs: evidence, state, logs, index and notifications of a real run
+/cee-data/
+/evidence/
+/state/
+/index/
+/notifications/
+/logs/
+*.log
+
+# Test results
+TestResults*.xml
+testResults.xml
+coverage.xml
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# The only generated evidence that IS committed: the demo sample
+!/examples/sample-output/
+!/examples/sample-output/**

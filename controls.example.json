@@ -1,0 +1,74 @@
+{
+  "settings": {
+    "collectorsPath": "collectors"
+  },
+  "controls": [
+    {
+      "id": "CTRL-001",
+      "name": "IAM credentials unused for more than 90 days",
+      "framework": "ISO 27001:2022 A.5.18",
+      "description": "Review of access rights: users and access keys that nobody uses.",
+      "frequency": "mensual",
+      "day": 1,
+      "collector": "iam-unused-credentials",
+      "parameters": { "maxAgeDays": 90 },
+      "owner": "Security team"
+    },
+    {
+      "id": "CTRL-002",
+      "name": "Backups: failed jobs of the previous month",
+      "framework": "ISO 27001:2022 A.8.13",
+      "description": "Monthly review of failed backup jobs, on the 2nd of each month for the month that just ended.",
+      "frequency": "mensual",
+      "day": 2,
+      "collector": "backup-verification",
+      "parameters": { "month": "previous", "maxAgeHours": 48 },
+      "owner": "Infrastructure team"
+    },
+    {
+      "id": "CTRL-003",
+      "name": "EC2 key pair inventory",
+      "framework": "ISO 27001:2022 A.8.24",
+      "description": "Quarterly inventory of SSH key pairs, their age and whether anything uses them.",
+      "frequency": "trimestral",
+      "day": 1,
+      "month": 1,
+      "collector": "ec2-keypairs-inventory",
+      "parameters": { "regions": ["us-east-1", "eu-west-1"], "maxAgeDays": 365 },
+      "owner": "Infrastructure team"
+    },
+    {
+      "id": "CTRL-004",
+      "name": "Backups: freshness of the latest recovery points",
+      "framework": "ISO 27001:2022 A.8.13",
+      "description": "Daily check that every protected resource has a recent recovery point.",
+      "frequency": "diaria",
+      "collector": "backup-verification",
+      "parameters": { "month": "current", "maxAgeHours": 36 },
+      "owner": "Infrastructure team"
+    },
+    {
+      "id": "CTRL-005",
+      "name": "IAM spot check of unused credentials",
+      "framework": "ISO 27001:2022 A.8.2",
+      "description": "Weekly (Monday) stricter check: 45 days of inactivity.",
+      "frequency": "semanal",
+      "day": "monday",
+      "collector": "iam-unused-credentials",
+      "parameters": { "maxAgeDays": 45 },
+      "owner": "Security team"
+    },
+    {
+      "id": "CTRL-006",
+      "name": "Annual SSH key rotation review",
+      "framework": "ISO 27001:2022 A.8.24",
+      "description": "Annual review (December 1st) of keys older than a year.",
+      "frequency": "anual",
+      "day": 1,
+      "month": 12,
+      "collector": "ec2-keypairs-inventory",
+      "parameters": { "regions": ["us-east-1", "eu-west-1"], "maxAgeDays": 365 },
+      "owner": "Infrastructure team"
+    }
+  ]
+}

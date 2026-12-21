@@ -1,0 +1,167 @@
+# Running a control: resolve the collector plugin, run it, seal the output in a manifest, record state.
+
+function Resolve-CeeCollector {
+    param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$CollectorsPath)
+    if ($Name -notmatch '^[A-Za-z0-9][A-Za-z0-9_.-]*$') { throw "Invalid collector name '$Name'." }
+    $file = Join-Path $CollectorsPath ($Name + '.ps1')
+    if (-not (Test-Path -LiteralPath $file -PathType Leaf)) { throw "Collector '$Name' not found in '$CollectorsPath'." }
+    return (Resolve-Path -LiteralPath $file).ProviderPath
+}
+
+# Runs ONE control for ONE period and always leaves a manifest (also when it fails).
+function Invoke-CeeControl {
+    param(
+        [Parameter(Mandatory)]$Control,
+        [Parameter(Mandatory)][string]$Period,
+        [Parameter(Mandatory)][datetime]$Date,
+        [Parameter(Mandatory)]$Paths,
+        [Parameter(Mandatory)][string]$CollectorsPath,
+        [scriptblock]$AwsInvoker,
+        [string]$LogFile
+    )
+    $startedUtc = [DateTime]::UtcNow
+    $controlDir = Join-Path $Paths.Evidence $Control.Id
+    $folder = Get-CeeUniqueDirectory -Path (Join-Path $controlDir $Date.ToString('yyyy-MM-dd'))
+    New-Item -ItemType Directory -Force -Path $folder | Out-Null
+
+    $result = 'OK'; $errorText = ''; $info = $null; $out = $null
+    try {
+        $script = Resolve-CeeCollector -Name $Control.Collector -CollectorsPath $CollectorsPath
+        $info = & $script -Describe
+        $splat = @{ Parameters = $Control.Parameters; OutputDirectory = $folder; Now = $Date }
+        if ($AwsInvoker) { $splat['AwsInvoker'] = $AwsInvoker }
+        $raw = @(& $script @splat)
+        $out = $raw | Where-Object { $_ -is [pscustomobject] -and $_.PSObject.Properties['Summary'] } | Select-Object -Last 1
+    } catch {
+        $result = 'FAILED'
+        $errorText = $_.Exception.Message
+    }
+
+    $files = @()
+    foreach ($f in @(Get-ChildItem -LiteralPath $folder -Recurse -File | Where-Object { $_.Name -ne 'manifest.json' } | Sort-Object FullName)) {
+        $files += [ordered]@{
+            path   = (Get-CeeRelativePath -Base $folder -Path $f.FullName)
+            bytes  = $f.Length
+            sha256 = (Get-CeeSha256 -Path $f.FullName)
+        }
+    }
+    if ($result -eq 'OK' -and $files.Count -eq 0) {
+        $result = 'FAILED'; $errorText = 'The collector finished without producing any file.'
+    }
+
+    $collectorName = $Control.Collector
+    $collectorVersion = ''
+    if ($info) {
+        if ($info.PSObject.Properties['Name'] -and $info.Name) { $collectorName = [string]$info.Name }
+        if ($info.PSObject.Properties['Version']) { $collectorVersion = [string]$info.Version }
+    }
+    $summary = ''; $findings = $null
+    if ($out) {
+        $summary = [string]$out.Summary
+        if ($out.PSObject.Properties['Findings'] -and $null -ne $out.Findings) { $findings = [int]$out.Findings }
+    }
+    $finished = [DateTime]::UtcNow
+    $manifest = [ordered]@{
+        schemaVersion = 1
+        controlId     = $Control.Id
+        controlName   = $Control.Name
+        framework     = $Control.Framework
+        owner         = $Control.Owner
+        period        = $Period
+        runDate       = $Date.ToString('yyyy-MM-dd')
+        startedUtc    = $startedUtc.ToString('yyyy-MM-ddTHH:mm:ssZ')
+        finishedUtc   = $finished.ToString('yyyy-MM-ddTHH:mm:ssZ')
+        collector     = [ordered]@{ name = $collectorName; version = $collectorVersion }
+        runner        = (Get-CeeRunnerInfo)
+        result        = $result
+        error         = $errorText
+        summary       = $summary
+        findings      = $findings
+        files         = $files
+    }
+    Write-CeeJson -Path (Join-Path $folder 'manifest.json') -Object $manifest
+
+    $rel = Get-CeeRelativePath -Base $Paths.Root -Path $folder
+    Set-CeeState -Paths $Paths -ControlId $Control.Id -Period $Period -Result $result -EvidenceFolder $rel -ErrorText $errorText
+    $attempt = [int](Get-CeeState -Paths $Paths -ControlId $Control.Id -Period $Period).attempts
+    if ($result -eq 'OK') {
+        Write-CeeLog -Path $LogFile -Message ('{0} [{1}] OK -> {2} ({3} file(s)) {4}' -f $Control.Id, $Period, $rel, $files.Count, $summary)
+    } else {
+        Write-CeeLog -Path $LogFile -Level ERROR -Message ('{0} [{1}] FAILED (attempt {2}): {3}' -f $Control.Id, $Period, $attempt, $errorText)
+    }
+    return [pscustomobject]@{
+        PSTypeName = 'ComplianceEvidence.RunResult'
+        ControlId  = $Control.Id
+        Period     = $Period
+        Result     = $result
+        Attempt    = $attempt
+        Folder     = $folder
+        Error      = $errorText
+    }
+}
+
+# Shared by Invoke-EvidenceRun and Invoke-EvidenceRetry. Items: @{ Control; Period }.
+# Lock lesson: if another run holds the lock, nothing is lost. The control is recorded as LOCKED
+# and the retry picks it up.
+function Invoke-CeeBatch {
+    param(
+        [Parameter(Mandatory)][AllowEmptyCollection()][object[]]$Items,
+        [Parameter(Mandatory)]$Paths,
+        [Parameter(Mandatory)][datetime]$Date,
+        [Parameter(Mandatory)][string]$CollectorsPath,
+        [scriptblock]$AwsInvoker,
+        [int]$LockWaitSeconds = 0,
+        [switch]$Force,
+        [string]$Mode = 'run'
+    )
+    foreach ($d in @($Paths.Evidence, $Paths.State, $Paths.Logs)) {
+        if (-not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }
+    }
+    $stamp = [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss')
+    $log = Join-Path $Paths.Logs ('{0}-{1}.log' -f $Mode, $stamp)
+    $n = 2
+    while (Test-Path -LiteralPath $log) { $log = Join-Path $Paths.Logs ('{0}-{1}_{2}.log' -f $Mode, $stamp, $n); $n++ }
+
+    Write-CeeLog -Path $log -Message ('== {0} for {1} | {2} candidate(s) | {3} ==' -f $Mode, $Date.ToString('yyyy-MM-dd'), @($Items).Count, (Get-CeeRunnerInfo))
+    $results = New-Object System.Collections.ArrayList
+    $todo = New-Object System.Collections.ArrayList
+    foreach ($it in $Items) {
+        $st = Get-CeeState -Paths $Paths -ControlId $it.Control.Id -Period $it.Period
+        if (-not $Force -and $st -and $st.result -eq 'OK') {
+            Write-CeeLog -Path $log -Message ('{0} [{1}] already OK in this period, skipped' -f $it.Control.Id, $it.Period)
+            [void]$results.Add([pscustomobject]@{ PSTypeName = 'ComplianceEvidence.RunResult'; ControlId = $it.Control.Id; Period = $it.Period; Result = 'SKIPPED'; Attempt = [int]$st.attempts; Folder = ''; Error = '' })
+            continue
+        }
+        [void]$todo.Add($it)
+    }
+    if ($todo.Count -eq 0) {
+        Write-CeeLog -Path $log -Message 'Nothing to run.'
+        return , @($results.ToArray())
+    }
+
+    $lock = Enter-CeeLock -Path $Paths.Lock -WaitSeconds $LockWaitSeconds
+    if ($null -eq $lock) {
+        Write-CeeLog -Path $log -Level WARN -Message 'Another run is in progress. Nothing was lost: pending controls are recorded as LOCKED and the retry will pick them up.'
+        foreach ($it in $todo) {
+            Set-CeeState -Paths $Paths -ControlId $it.Control.Id -Period $it.Period -Result LOCKED -CountAttempt $false
+            $st = Get-CeeState -Paths $Paths -ControlId $it.Control.Id -Period $it.Period
+            [void]$results.Add([pscustomobject]@{ PSTypeName = 'ComplianceEvidence.RunResult'; ControlId = $it.Control.Id; Period = $it.Period; Result = 'LOCKED'; Attempt = [int]$st.attempts; Folder = ''; Error = 'Another run was in progress.' })
+        }
+        return , @($results.ToArray())
+    }
+    try {
+        foreach ($it in $todo) {
+            $r = Invoke-CeeControl -Control $it.Control -Period $it.Period -Date $Date -Paths $Paths -CollectorsPath $CollectorsPath -AwsInvoker $AwsInvoker -LogFile $log
+            [void]$results.Add($r)
+        }
+    } finally {
+        Exit-CeeLock -Lock $lock -Path $Paths.Lock
+    }
+    $failed = @($results | Where-Object { $_.Result -eq 'FAILED' }).Count
+    Write-CeeLog -Path $log -Message ('== end: {0} OK / {1} FAILED / {2} SKIPPED ==' -f @($results | Where-Object { $_.Result -eq 'OK' }).Count, $failed, @($results | Where-Object { $_.Result -eq 'SKIPPED' }).Count)
+    return , @($results.ToArray())
+}
+
+function Get-CeeDefaultCollectorsPath {
+    return [IO.Path]::GetFullPath((Join-Path (Join-Path (Join-Path $script:CeeModuleRoot '..') '..') 'collectors'))
+}
