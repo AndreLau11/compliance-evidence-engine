@@ -1,0 +1,32 @@
+{
+    "schemaVersion":  1,
+    "controlId":  "CTRL-003",
+    "controlName":  "EC2 key pair inventory",
+    "framework":  "ISO 27001:2022 A.8.24",
+    "owner":  "Infrastructure team",
+    "period":  "2026-Q4",
+    "runDate":  "2026-10-01",
+    "startedUtc":  "2026-12-21T19:01:54Z",
+    "finishedUtc":  "2026-12-21T19:01:54Z",
+    "collector":  {
+                      "name":  "ec2-keypairs-inventory",
+                      "version":  "1.0.0"
+                  },
+    "runner":  "ComplianceEvidence/1.0.0 PowerShell/5.1",
+    "result":  "OK",
+    "error":  "",
+    "summary":  "4 key pair(s) in 2 region(s): 1 to rotate (in use, \u003e365 d), 1 orphan candidate(s), 0 region error(s)",
+    "findings":  2,
+    "files":  [
+                  {
+                      "path":  "ec2-keypairs.csv",
+                      "bytes":  401,
+                      "sha256":  "cee36a6d64e64cf5b977919f5679607971d1c6ea0c636326faec239b7f3b3d43"
+                  },
+                  {
+                      "path":  "summary.md",
+                      "bytes":  507,
+                      "sha256":  "20f9ee943eef28693ccdd9fdf3142488f6600c5fa51322d157899474ce48f156"
+                  }
+              ]
+}

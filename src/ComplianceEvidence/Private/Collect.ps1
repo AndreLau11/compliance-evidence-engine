@@ -28,7 +28,10 @@ function Invoke-CeeControl {
     try {
         $script = Resolve-CeeCollector -Name $Control.Collector -CollectorsPath $CollectorsPath
         $info = & $script -Describe
-        $splat = @{ Parameters = $Control.Parameters; OutputDirectory = $folder; Now = $Date }
+        # A date-only -Date (demos, tests) is taken as midnight UTC so results do not depend on the machine time zone.
+        $now = $Date
+        if ($Date.TimeOfDay.Ticks -eq 0) { $now = [datetime]::SpecifyKind($Date.Date, [DateTimeKind]::Utc) }
+        $splat = @{ Parameters = $Control.Parameters; OutputDirectory = $folder; Now = $now }
         if ($AwsInvoker) { $splat['AwsInvoker'] = $AwsInvoker }
         $raw = @(& $script @splat)
         $out = $raw | Where-Object { $_ -is [pscustomobject] -and $_.PSObject.Properties['Summary'] } | Select-Object -Last 1

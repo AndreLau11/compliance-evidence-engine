@@ -46,6 +46,12 @@ Describe 'Get-EvidenceStatus' {
         $f.DaysOverdue | Should -Be 20
     }
 
+    It 'ignores occurrences before -Since (reported as NotStarted)' {
+        $s = @(Get-EvidenceStatus -CalendarPath $script:Cal -Root (Join-Path $script:Dir 'empty') -Date $script:Today -Since ([datetime]'2026-10-20'))
+        ($s | Where-Object ControlId -eq 'M01').Status | Should -Be 'NotStarted'
+        ($s | Where-Object ControlId -eq 'M20').Status | Should -Be 'Overdue'
+    }
+
     It 'ignores disabled controls' {
         $script:S.ControlId | Should -Not -Contain 'OFF'
     }

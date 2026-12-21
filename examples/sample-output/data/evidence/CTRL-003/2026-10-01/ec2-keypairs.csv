@@ -1,0 +1,5 @@
+"Region","KeyName","KeyPairId","KeyType","Created","AgeDays","InstancesUsing","Status","Detail"
+"eu-west-1","eu-batch","key-0b1","rsa","2025-11-30","304","1","OK",""
+"us-east-1","ops-2023","key-0a2","rsa","2023-02-20","1318","0","ORPHAN_CANDIDATE",""
+"us-east-1","web-legacy","key-0a1","rsa","2024-06-12","840","2","ROTATE",""
+"us-east-1","web-2026","key-0a3","ed25519","2026-03-04","210","1","OK",""

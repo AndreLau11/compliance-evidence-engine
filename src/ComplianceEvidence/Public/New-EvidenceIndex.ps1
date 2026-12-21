@@ -58,6 +58,7 @@ function New-EvidenceIndex {
     }
     $sorted = @($entries.ToArray() | Sort-Object @{ Expression = { $_.date }; Descending = $true }, @{ Expression = { $_.controlId } })
     $generated = $Date.ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+    if ($Date.TimeOfDay.Ticks -eq 0) { $generated = $Date.ToString('yyyy-MM-dd') }   # date-only input (demos, tests): keep it as given
     $valid = @($sorted | Where-Object { $_.integrity -eq 'Valid' }).Count
     $okRuns = @($sorted | Where-Object { $_.result -eq 'OK' }).Count
     $failedRuns = @($sorted | Where-Object { $_.result -eq 'FAILED' }).Count

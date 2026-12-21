@@ -10,6 +10,8 @@ function Get-EvidenceStatus {
           Overdue    an earlier occurrence has not finished OK (failed, locked or never ran).
           NotStarted no occurrence yet within the lookback window.
         NextDue / DaysToNext / UpcomingSoon say what comes next (within -UpcomingDays).
+    .PARAMETER Since
+        Ignore occurrences before this date (they are reported as NotStarted), e.g. the day you adopted the tool.
     .PARAMETER AsMarkdown
         Returns a Markdown note (for a dashboard, wiki or vault) instead of objects.
     .PARAMETER OutFile
@@ -21,6 +23,7 @@ function Get-EvidenceStatus {
         [string]$Root = './cee-data',
         [datetime]$Date = (Get-Date),
         [int]$UpcomingDays = 14,
+        [datetime]$Since,
         [switch]$AsMarkdown,
         [string]$OutFile
     )
@@ -31,6 +34,7 @@ function Get-EvidenceStatus {
     foreach ($c in $cal.Controls) {
         if (-not $c.Enabled) { continue }
         $last = Get-CeeLastOccurrence -Control $c -OnOrBefore $today
+        if ($PSBoundParameters.ContainsKey('Since') -and $last -and $last -lt $Since.Date) { $last = $null }
         $next = Get-CeeNextOccurrence -Control $c -After $today
         $status = 'NotStarted'; $period = ''; $lastResult = ''; $attempts = 0; $daysOverdue = 0
         if ($last) {
@@ -83,7 +87,8 @@ function Get-EvidenceStatus {
         foreach ($o in $List) {
             $due = ''; if ($o.LastDue) { $due = $o.LastDue.ToString('yyyy-MM-dd') }
             if ($ShowOverdue) { $due = '{0} ({1} d late)' -f $due, $o.DaysOverdue }
-            $md.Add(('| {0} | {1} | {2} | {3} | {4} | {5} | {6} |' -f $o.ControlId, $o.Name, $o.Frequency, $due, $o.LastResult, $o.Attempts, $o.Owner))
+            $lr = $o.LastResult; if (-not $lr) { $lr = 'never ran' }
+            $md.Add(('| {0} | {1} | {2} | {3} | {4} | {5} | {6} |' -f $o.ControlId, $o.Name, $o.Frequency, $due, $lr, $o.Attempts, $o.Owner))
         }
         $md.Add('')
     }

@@ -1,0 +1,37 @@
+{
+    "schemaVersion":  1,
+    "controlId":  "CTRL-004",
+    "controlName":  "Backups: freshness of the latest recovery points",
+    "framework":  "ISO 27001:2022 A.8.13",
+    "owner":  "Infrastructure team",
+    "period":  "2026-10-01",
+    "runDate":  "2026-10-02",
+    "startedUtc":  "2026-12-21T19:01:54Z",
+    "finishedUtc":  "2026-12-21T19:01:54Z",
+    "collector":  {
+                      "name":  "backup-verification",
+                      "version":  "1.0.0"
+                  },
+    "runner":  "ComplianceEvidence/1.0.0 PowerShell/5.1",
+    "result":  "OK",
+    "error":  "",
+    "summary":  "5 resource(s): 1 stale (\u003e36 h), 1 without recovery point; 0 failed job(s) in 2026-10",
+    "findings":  2,
+    "files":  [
+                  {
+                      "path":  "backup-failed-jobs.csv",
+                      "bytes":  65,
+                      "sha256":  "4b4a7bd9641d63c3b4365190b9821aff5cbb63f515c8d3aaa8dce82ab4f5d3d6"
+                  },
+                  {
+                      "path":  "backup-last-recovery-points.csv",
+                      "bytes":  448,
+                      "sha256":  "3bd96b2974c88f5be860e9aed46fe164ac1c3daf33c634a96ec0b418489e35f3"
+                  },
+                  {
+                      "path":  "summary.md",
+                      "bytes":  652,
+                      "sha256":  "037d1fa6cc0dbcf25a8ff83c3335ef05e30c6b2af5aa542f318d4c208e7cb0fb"
+                  }
+              ]
+}

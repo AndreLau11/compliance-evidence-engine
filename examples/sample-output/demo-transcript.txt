@@ -1,0 +1,49 @@
+== 2026-10-01 (Thursday): monthly day 1, quarterly day 1 and the daily check are due ==
+
+ControlId Period     Result Attempt Error
+--------- ------     ------ ------- -----
+CTRL-001  2026-10    OK           1
+CTRL-003  2026-Q4    OK           1
+CTRL-004  2026-10-01 FAILED       1 An error occurred (AccessDeniedException) when calling the ListProtectedResources operation: User is not authorized
+
+== 2026-10-02: another run holds the lock when the scheduled task starts ==
+
+ControlId Period     Result Attempt Error
+--------- ------     ------ ------- -----
+CTRL-002  2026-10    LOCKED       0 Another run was in progress.
+CTRL-004  2026-10-02 LOCKED       0 Another run was in progress.
+(nothing was lost: both controls are recorded as LOCKED)
+
+== 2026-10-02 retry: recovers the failure of the previous day ==
+
+ControlId Period     Result Attempt Error
+--------- ------     ------ ------- -----
+CTRL-004  2026-10-01 OK           2
+
+== 2026-10-02 run again: picks up what was LOCKED ==
+
+ControlId Period     Result Attempt Error
+--------- ------     ------ ------- -----
+CTRL-002  2026-10    OK           1
+CTRL-004  2026-10-02 OK           1
+
+== 2026-10-06 (Tuesday, after a long weekend with the PC off): status ==
+
+ControlId Status     LastResult DaysOverdue LastDue    NextDue
+--------- ------     ---------- ----------- -------    -------
+CTRL-001  UpToDate   OK                   0 2026-10-01 2026-11-01
+CTRL-002  UpToDate   OK                   0 2026-10-02 2026-11-02
+CTRL-003  UpToDate   OK                   0 2026-10-01 2027-01-01
+CTRL-004  DueToday                        0 2026-10-06 2026-10-07
+CTRL-005  Overdue                         1 2026-10-05 2026-10-12
+CTRL-006  NotStarted                      0            2026-12-01
+
+== notification (File provider; Outlook and SMTP use the same call) ==
+Subject: [Evidence] 2026-10-06: 1 overdue, 1 due today, 1 upcoming
+
+== index with SHA-256 ==
+6 evidence folders indexed, 6 with valid integrity
+
+== integrity check, then a tamper test on a COPY of one evidence folder ==
+6 folders checked: 6 Valid, 0 Tampered
+copy of CTRL-001 after editing iam-unused-credentials.csv: Tampered -> MODIFIED iam-unused-credentials.csv

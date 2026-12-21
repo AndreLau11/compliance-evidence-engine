@@ -1,0 +1,191 @@
+{
+    "schemaVersion":  1,
+    "generated":  "2026-10-06",
+    "entries":  [
+                    {
+                        "controlId":  "CTRL-004",
+                        "name":  "Backups: freshness of the latest recovery points",
+                        "framework":  "ISO 27001:2022 A.8.13",
+                        "period":  "2026-10-02",
+                        "date":  "2026-10-02_2",
+                        "folder":  "evidence/CTRL-004/2026-10-02_2",
+                        "result":  "OK",
+                        "collector":  "backup-verification 1.0.0",
+                        "findings":  2,
+                        "finishedUtc":  "2026-12-21T19:01:54Z",
+                        "integrity":  "Valid",
+                        "integrityDetail":  [
+
+                                            ],
+                        "manifestSha256":  "9b8e394a493607affbe4dd5d237031f3793b7c9c370794c0f6dc43b3c3615cf1",
+                        "files":  [
+                                      {
+                                          "path":  "backup-failed-jobs.csv",
+                                          "bytes":  65,
+                                          "sha256":  "4b4a7bd9641d63c3b4365190b9821aff5cbb63f515c8d3aaa8dce82ab4f5d3d6"
+                                      },
+                                      {
+                                          "path":  "backup-last-recovery-points.csv",
+                                          "bytes":  448,
+                                          "sha256":  "3bd96b2974c88f5be860e9aed46fe164ac1c3daf33c634a96ec0b418489e35f3"
+                                      },
+                                      {
+                                          "path":  "summary.md",
+                                          "bytes":  652,
+                                          "sha256":  "037d1fa6cc0dbcf25a8ff83c3335ef05e30c6b2af5aa542f318d4c208e7cb0fb"
+                                      }
+                                  ]
+                    },
+                    {
+                        "controlId":  "CTRL-002",
+                        "name":  "Backups: failed jobs of the previous month",
+                        "framework":  "ISO 27001:2022 A.8.13",
+                        "period":  "2026-10",
+                        "date":  "2026-10-02",
+                        "folder":  "evidence/CTRL-002/2026-10-02",
+                        "result":  "OK",
+                        "collector":  "backup-verification 1.0.0",
+                        "findings":  4,
+                        "finishedUtc":  "2026-12-21T19:01:54Z",
+                        "integrity":  "Valid",
+                        "integrityDetail":  [
+
+                                            ],
+                        "manifestSha256":  "ad9d44ec560b113fe62d978de2ca87927c063b1f32734455abf3e5cca696ef75",
+                        "files":  [
+                                      {
+                                          "path":  "backup-failed-jobs.csv",
+                                          "bytes":  263,
+                                          "sha256":  "0f51421efa4035cb2e8b7e74bf70feed8288d8fc42fdcdcb65b8e7c1bf1e1300"
+                                      },
+                                      {
+                                          "path":  "backup-last-recovery-points.csv",
+                                          "bytes":  448,
+                                          "sha256":  "3bd96b2974c88f5be860e9aed46fe164ac1c3daf33c634a96ec0b418489e35f3"
+                                      },
+                                      {
+                                          "path":  "summary.md",
+                                          "bytes":  849,
+                                          "sha256":  "7630aeefc1da680ad76fbafe5206bbb3d1f9865e475dcec4fd0870794b674b56"
+                                      }
+                                  ]
+                    },
+                    {
+                        "controlId":  "CTRL-004",
+                        "name":  "Backups: freshness of the latest recovery points",
+                        "framework":  "ISO 27001:2022 A.8.13",
+                        "period":  "2026-10-01",
+                        "date":  "2026-10-02",
+                        "folder":  "evidence/CTRL-004/2026-10-02",
+                        "result":  "OK",
+                        "collector":  "backup-verification 1.0.0",
+                        "findings":  2,
+                        "finishedUtc":  "2026-12-21T19:01:54Z",
+                        "integrity":  "Valid",
+                        "integrityDetail":  [
+
+                                            ],
+                        "manifestSha256":  "fb2bf4ea15245125f0cf0d5d63915f0a03a88121220e6cf553c7dce0237f5632",
+                        "files":  [
+                                      {
+                                          "path":  "backup-failed-jobs.csv",
+                                          "bytes":  65,
+                                          "sha256":  "4b4a7bd9641d63c3b4365190b9821aff5cbb63f515c8d3aaa8dce82ab4f5d3d6"
+                                      },
+                                      {
+                                          "path":  "backup-last-recovery-points.csv",
+                                          "bytes":  448,
+                                          "sha256":  "3bd96b2974c88f5be860e9aed46fe164ac1c3daf33c634a96ec0b418489e35f3"
+                                      },
+                                      {
+                                          "path":  "summary.md",
+                                          "bytes":  652,
+                                          "sha256":  "037d1fa6cc0dbcf25a8ff83c3335ef05e30c6b2af5aa542f318d4c208e7cb0fb"
+                                      }
+                                  ]
+                    },
+                    {
+                        "controlId":  "CTRL-001",
+                        "name":  "IAM credentials unused for more than 90 days",
+                        "framework":  "ISO 27001:2022 A.5.18",
+                        "period":  "2026-10",
+                        "date":  "2026-10-01",
+                        "folder":  "evidence/CTRL-001/2026-10-01",
+                        "result":  "OK",
+                        "collector":  "iam-unused-credentials 1.0.0",
+                        "findings":  4,
+                        "finishedUtc":  "2026-12-21T19:01:54Z",
+                        "integrity":  "Valid",
+                        "integrityDetail":  [
+
+                                            ],
+                        "manifestSha256":  "4376598735ab26e640ded635649a500113401962a6d18bf8bd66d93f5308df8a",
+                        "files":  [
+                                      {
+                                          "path":  "credential-report.raw.csv",
+                                          "bytes":  1100,
+                                          "sha256":  "1047700bdd46f48cd8d5bd38bcb4c987044a76e5d76384361a8851e9908cdda1"
+                                      },
+                                      {
+                                          "path":  "iam-unused-credentials.csv",
+                                          "bytes":  357,
+                                          "sha256":  "8cab0adb8c23aeb86c4c3f757952c1da60c68860134611fed46bf383c4b6281c"
+                                      },
+                                      {
+                                          "path":  "summary.md",
+                                          "bytes":  558,
+                                          "sha256":  "407eabca19b8905d6e1f301c99a3708cadc285ed3acfc63d97ce519bce6a3efe"
+                                      }
+                                  ]
+                    },
+                    {
+                        "controlId":  "CTRL-003",
+                        "name":  "EC2 key pair inventory",
+                        "framework":  "ISO 27001:2022 A.8.24",
+                        "period":  "2026-Q4",
+                        "date":  "2026-10-01",
+                        "folder":  "evidence/CTRL-003/2026-10-01",
+                        "result":  "OK",
+                        "collector":  "ec2-keypairs-inventory 1.0.0",
+                        "findings":  2,
+                        "finishedUtc":  "2026-12-21T19:01:54Z",
+                        "integrity":  "Valid",
+                        "integrityDetail":  [
+
+                                            ],
+                        "manifestSha256":  "206d73ee98aad280d41edc5e051ffe2f702104ef975efa289af14528ab759bb8",
+                        "files":  [
+                                      {
+                                          "path":  "ec2-keypairs.csv",
+                                          "bytes":  401,
+                                          "sha256":  "cee36a6d64e64cf5b977919f5679607971d1c6ea0c636326faec239b7f3b3d43"
+                                      },
+                                      {
+                                          "path":  "summary.md",
+                                          "bytes":  507,
+                                          "sha256":  "20f9ee943eef28693ccdd9fdf3142488f6600c5fa51322d157899474ce48f156"
+                                      }
+                                  ]
+                    },
+                    {
+                        "controlId":  "CTRL-004",
+                        "name":  "Backups: freshness of the latest recovery points",
+                        "framework":  "ISO 27001:2022 A.8.13",
+                        "period":  "2026-10-01",
+                        "date":  "2026-10-01",
+                        "folder":  "evidence/CTRL-004/2026-10-01",
+                        "result":  "FAILED",
+                        "collector":  "backup-verification 1.0.0",
+                        "findings":  null,
+                        "finishedUtc":  "2026-12-21T19:01:54Z",
+                        "integrity":  "Valid",
+                        "integrityDetail":  [
+
+                                            ],
+                        "manifestSha256":  "c7d0f751575204c6f4790f0d6eb0d1e620a5d46fa4882c67b0c78699ab56b2d2",
+                        "files":  [
+
+                                  ]
+                    }
+                ]
+}

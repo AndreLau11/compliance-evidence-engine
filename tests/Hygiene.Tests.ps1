@@ -8,7 +8,7 @@ AfterAll { Exit-IsolatedEnvironment $script:Env }
 Describe 'Repository hygiene' {
     It 'PowerShell sources are ASCII only (Windows PowerShell 5.1 reads BOM-less files as ANSI)' {
         $bad = @()
-        $files = @(Get-ChildItem -LiteralPath $script:RepoRoot -Recurse -File -Include '*.ps1', '*.psm1', '*.psd1' |
+        $files = @(Get-ChildItem -LiteralPath $script:RepoRoot -Recurse -File | Where-Object { $_.Extension -in '.ps1', '.psm1', '.psd1' } |
                 Where-Object { $_.FullName -notmatch '[\\/](\.git|examples[\\/]sample-output)[\\/]' })
         foreach ($f in $files) {
             $bytes = [IO.File]::ReadAllBytes($f.FullName)

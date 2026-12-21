@@ -76,15 +76,20 @@ function Start-LockHolder {
     $lockFile = Join-Path (Join-Path $Root 'state') 'run.lock'
     $ready = $lockFile + '.ready'
     $exe = (Get-Process -Id $PID).Path
-    $child = "New-Item -ItemType Directory -Force -Path (Split-Path '$lockFile') | Out-Null; " +
+    $code = "New-Item -ItemType Directory -Force -Path (Split-Path '$lockFile') | Out-Null; " +
     "`$f = [IO.File]::Open('$lockFile', 'OpenOrCreate', 'ReadWrite', 'None'); Set-Content -LiteralPath '$ready' -Value 1; Start-Sleep -Seconds $Seconds; `$f.Dispose()"
-    $proc = Start-Process -FilePath $exe -ArgumentList @('-NoProfile', '-Command', $child) -PassThru -WindowStyle Hidden
-    $deadline = (Get-Date).AddSeconds(30)
+    $enc = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($code))
+    $psi = New-Object System.Diagnostics.ProcessStartInfo
+    $psi.FileName = $exe
+    $psi.Arguments = "-NoProfile -NonInteractive -EncodedCommand $enc"
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    $proc = [System.Diagnostics.Process]::Start($psi)
+    $deadline = (Get-Date).AddSeconds(60)
     while (-not (Test-Path -LiteralPath $ready) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 200 }
-    if (-not (Test-Path -LiteralPath $ready)) { throw 'The lock holder process did not start.' }
+    if (-not (Test-Path -LiteralPath $ready)) { try { $proc.Kill() } catch { }; throw 'The lock holder process did not start.' }
     return $proc
 }
-
 # Fake AWS layer: $Responses maps 'service/operation' (or 'service/operation/region') to an object, JSON text, or a scriptblock.
 # All calls are recorded in the returned scriptblock's .Calls list (via $Calls).
 function New-FakeAws {

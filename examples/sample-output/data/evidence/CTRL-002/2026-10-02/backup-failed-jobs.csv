@@ -1,0 +1,3 @@
+"JobId","Resource","ResourceType","CreatedUtc","Vault","Message"
+"job-0001","orders-db","RDS","2026-09-14T03:00:00Z","main-vault","Insufficient permissions on the backup role"
+"job-0002","vol-app-01","EBS","2026-09-27T03:30:00Z","main-vault","Snapshot timed out"

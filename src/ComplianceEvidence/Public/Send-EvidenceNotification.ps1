@@ -54,7 +54,7 @@ function Send-EvidenceNotification {
                 foreach ($o in $list) { $b.Add(('  - ' + (& $fmt $o))) }
                 $b.Add('')
             }
-            & $line 'OVERDUE' $overdue { param($o) '{0} {1} (due {2}, {3} d late, last result: {4}, attempts: {5}, owner: {6})' -f $o.ControlId, $o.Name, $o.LastDue.ToString('yyyy-MM-dd'), $o.DaysOverdue, $o.LastResult, $o.Attempts, $o.Owner }
+            & $line 'OVERDUE' $overdue { param($o) '{0} {1} (due {2}, {3} d late, last result: {4}, attempts: {5}, owner: {6})' -f $o.ControlId, $o.Name, $o.LastDue.ToString('yyyy-MM-dd'), $o.DaysOverdue, $(if ($o.LastResult) { $o.LastResult } else { 'never ran' }), $o.Attempts, $o.Owner }
             & $line 'DUE TODAY' $today { param($o) '{0} {1} (owner: {2})' -f $o.ControlId, $o.Name, $o.Owner }
             & $line 'UPCOMING' $soon { param($o) '{0} {1} (due {2}, in {3} d, owner: {4})' -f $o.ControlId, $o.Name, $o.NextDue.ToString('yyyy-MM-dd'), $o.DaysToNext, $o.Owner }
             $Body = ($b -join "`n")
