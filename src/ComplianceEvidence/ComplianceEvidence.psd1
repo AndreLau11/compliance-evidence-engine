@@ -16,9 +16,14 @@
         'New-EvidenceIndex'
         'Send-EvidenceNotification'
         'Install-EvidenceSchedule'
+        'Get-AccessReviewCalendar'
+        'Find-AccessReviewExport'
+        'Get-AccessReviewFinding'
+        'Start-AccessReview'
+        'Complete-AccessReview'
     )
     CmdletsToExport       = @()
     VariablesToExport     = @()
     AliasesToExport       = @()
-    PrivateData           = @{ PSData = @{ Tags = @('compliance', 'evidence', 'iso27001', 'soc2', 'aws', 'audit'); ProjectUri = 'https://github.com/AndreLau11/compliance-evidence-engine' } }
+    PrivateData           = @{ PSData = @{ Tags = @('compliance', 'evidence', 'iso27001', 'soc2', 'aws', 'audit', 'access-review'); ProjectUri = 'https://github.com/AndreLau11/compliance-evidence-engine' } }
 }

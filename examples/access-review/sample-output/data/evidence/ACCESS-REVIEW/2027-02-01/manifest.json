@@ -1,0 +1,73 @@
+{
+    "schemaVersion":  1,
+    "controlId":  "ACCESS-REVIEW",
+    "controlName":  "Quarterly access review",
+    "framework":  "ISO 27001:2022 A.5.18 / A.8.2 | SOC 2 CC6.2 / CC6.3",
+    "owner":  "Carol Compliance",
+    "period":  "2027-Q1",
+    "runDate":  "2027-02-01",
+    "startedUtc":  "2026-12-21T21:21:47Z",
+    "finishedUtc":  "2026-12-21T21:21:47Z",
+    "collector":  {
+                      "name":  "access-review",
+                      "version":  "1.0.0"
+                  },
+    "phase":  "start",
+    "runner":  "ComplianceEvidence/1.0.0 PowerShell/5.1",
+    "result":  "OK",
+    "error":  "",
+    "summary":  "4 request(s) for 2027-Q1, due 2027-02-15",
+    "findings":  null,
+    "files":  [
+                  {
+                      "path":  "requests.csv",
+                      "bytes":  854,
+                      "sha256":  "347041ad0bbe168b9d642edab799bacbcb1775bd58bf77c7329b5f8a2fd155e2"
+                  },
+                  {
+                      "path":  "requests/alice.eml",
+                      "bytes":  1249,
+                      "sha256":  "d0b8d348a0f5b21cff98d544f81a8b6d1d82759b3205f92e80f497cdbc180a57"
+                  },
+                  {
+                      "path":  "requests/alice.md",
+                      "bytes":  1083,
+                      "sha256":  "4ae895c8d5a4e149d06bba9edc8617c3a8005e43ebdddefa1be8993eadd31714"
+                  },
+                  {
+                      "path":  "requests/bob.eml",
+                      "bytes":  1215,
+                      "sha256":  "fe1e00b7c675382f594846b90ad33844fa677261b4b7656411e019edacb72e91"
+                  },
+                  {
+                      "path":  "requests/bob.md",
+                      "bytes":  1047,
+                      "sha256":  "44c15ea3125da3018e54b6bf302a9a4d80f2e1d87e93130d35a5b413bd374cd8"
+                  },
+                  {
+                      "path":  "requests/carol.eml",
+                      "bytes":  1051,
+                      "sha256":  "a1e7f6c76c259222091c3579f10372711469eb27c357aeaf334a79cf4a002750"
+                  },
+                  {
+                      "path":  "requests/carol.md",
+                      "bytes":  889,
+                      "sha256":  "a52de9b3e0f6067566ee4fab0a9ea21a3670811cddf3da9fbd7276c66f15142e"
+                  },
+                  {
+                      "path":  "requests/dave.eml",
+                      "bytes":  1224,
+                      "sha256":  "8e8dd4f67972efb66fb2c5d1f362128d9a1a1435c4faf7ca90d1ae852c28d232"
+                  },
+                  {
+                      "path":  "requests/dave.md",
+                      "bytes":  1056,
+                      "sha256":  "edab7442ef74d6ec596f3efe0ea29b58aee80de0cba383455a4ed8be998387ef"
+                  },
+                  {
+                      "path":  "summary.md",
+                      "bytes":  702,
+                      "sha256":  "493fe5430083b81ef10478b005dd86f60fd57c6ac97cd20fd6b5dec818eeea2a"
+                  }
+              ]
+}

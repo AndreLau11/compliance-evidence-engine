@@ -1,0 +1,154 @@
+{
+    "schemaVersion":  1,
+    "generated":  "2027-02-15",
+    "entries":  [
+                    {
+                        "controlId":  "ACCESS-REVIEW",
+                        "name":  "Quarterly access review",
+                        "framework":  "ISO 27001:2022 A.5.18 / A.8.2 | SOC 2 CC6.2 / CC6.3",
+                        "period":  "2027-Q1",
+                        "date":  "2027-02-15",
+                        "folder":  "evidence/ACCESS-REVIEW/2027-02-15",
+                        "result":  "OK",
+                        "collector":  "access-review 1.0.0",
+                        "findings":  24,
+                        "finishedUtc":  "2026-12-21T21:21:50Z",
+                        "integrity":  "Valid",
+                        "integrityDetail":  [
+
+                                            ],
+                        "manifestSha256":  "39152c4c9e96d2d8865c4d9572f10c2b6fee25c15b34006a50a11ef64f6761a4",
+                        "files":  [
+                                      {
+                                          "path":  "accounts-normalized.csv",
+                                          "bytes":  3696,
+                                          "sha256":  "25e8fa1fba9a822a78a7bb2b11891df9347de71009a64e8acf4286ce593f8728"
+                                      },
+                                      {
+                                          "path":  "cross-check.csv",
+                                          "bytes":  3434,
+                                          "sha256":  "2157007d134cfe15f7e52ad15ab27480e5113106631d348b4a71434802f2c501"
+                                      },
+                                      {
+                                          "path":  "findings.csv",
+                                          "bytes":  7809,
+                                          "sha256":  "3e721bdb734821ab1df4157b2cdaa81ea519e1917007bbd5a47ba8c8861044b3"
+                                      },
+                                      {
+                                          "path":  "followup.csv",
+                                          "bytes":  1053,
+                                          "sha256":  "b354ce7028912ba320627b3aea0c335fef34e96a7fd3f7512d54d036dde47e73"
+                                      },
+                                      {
+                                          "path":  "responses/cloud-access-2027-02-01.csv",
+                                          "bytes":  736,
+                                          "sha256":  "8ba0ff4808f6bb7f7dcb46d4f953284b8bcbe1e19fd89b69cf46a92b840d3a2f"
+                                      },
+                                      {
+                                          "path":  "responses/code-members-2027-02-01.csv",
+                                          "bytes":  233,
+                                          "sha256":  "adbbd5d32f938d796bc34bab9ff273db2a1a904d34558f512b7556de9d4bccb4"
+                                      },
+                                      {
+                                          "path":  "responses/directory-users-2027-02-01.csv",
+                                          "bytes":  737,
+                                          "sha256":  "5c47266df3d20566ff8cdbec026d4dd902f5523a7439f0aa37240c06801925ed"
+                                      },
+                                      {
+                                          "path":  "responses/edge-members-2027-02-01.csv",
+                                          "bytes":  145,
+                                          "sha256":  "418754fed367c47fa86249f26526f020b26aa2350c8a5ff64370c14ccebc1adf"
+                                      },
+                                      {
+                                          "path":  "responses/registry-2027-02-01.csv",
+                                          "bytes":  510,
+                                          "sha256":  "2efb64f0096cf9909deabedf9bbae564af91c0433f45d89f2a361fbdf642fa09"
+                                      },
+                                      {
+                                          "path":  "responses/root-summary-2027-02-01.csv",
+                                          "bytes":  141,
+                                          "sha256":  "37572083816cd761ffc265b957731fda06f8db9e3bf794333a09686a98ca58e0"
+                                      },
+                                      {
+                                          "path":  "responses/tickets-users-2027-02-01.csv",
+                                          "bytes":  492,
+                                          "sha256":  "2858f46f8222245e8945ab28f5e75392aa2ec33a0fbc6e541f25551cec3de194"
+                                      },
+                                      {
+                                          "path":  "summary.md",
+                                          "bytes":  8612,
+                                          "sha256":  "97f333cb84dfa12057da04a911264330215e1c946a990f70e088d543fabd8b3b"
+                                      }
+                                  ]
+                    },
+                    {
+                        "controlId":  "ACCESS-REVIEW",
+                        "name":  "Quarterly access review",
+                        "framework":  "ISO 27001:2022 A.5.18 / A.8.2 | SOC 2 CC6.2 / CC6.3",
+                        "period":  "2027-Q1",
+                        "date":  "2027-02-01",
+                        "folder":  "evidence/ACCESS-REVIEW/2027-02-01",
+                        "result":  "OK",
+                        "collector":  "access-review 1.0.0",
+                        "findings":  null,
+                        "finishedUtc":  "2026-12-21T21:21:47Z",
+                        "integrity":  "Valid",
+                        "integrityDetail":  [
+
+                                            ],
+                        "manifestSha256":  "31c9f467adff3c8e61c1b02bc375cf1caa8a42f1cc3283fd5a68f399cea74179",
+                        "files":  [
+                                      {
+                                          "path":  "requests.csv",
+                                          "bytes":  854,
+                                          "sha256":  "347041ad0bbe168b9d642edab799bacbcb1775bd58bf77c7329b5f8a2fd155e2"
+                                      },
+                                      {
+                                          "path":  "requests/alice.eml",
+                                          "bytes":  1249,
+                                          "sha256":  "d0b8d348a0f5b21cff98d544f81a8b6d1d82759b3205f92e80f497cdbc180a57"
+                                      },
+                                      {
+                                          "path":  "requests/alice.md",
+                                          "bytes":  1083,
+                                          "sha256":  "4ae895c8d5a4e149d06bba9edc8617c3a8005e43ebdddefa1be8993eadd31714"
+                                      },
+                                      {
+                                          "path":  "requests/bob.eml",
+                                          "bytes":  1215,
+                                          "sha256":  "fe1e00b7c675382f594846b90ad33844fa677261b4b7656411e019edacb72e91"
+                                      },
+                                      {
+                                          "path":  "requests/bob.md",
+                                          "bytes":  1047,
+                                          "sha256":  "44c15ea3125da3018e54b6bf302a9a4d80f2e1d87e93130d35a5b413bd374cd8"
+                                      },
+                                      {
+                                          "path":  "requests/carol.eml",
+                                          "bytes":  1051,
+                                          "sha256":  "a1e7f6c76c259222091c3579f10372711469eb27c357aeaf334a79cf4a002750"
+                                      },
+                                      {
+                                          "path":  "requests/carol.md",
+                                          "bytes":  889,
+                                          "sha256":  "a52de9b3e0f6067566ee4fab0a9ea21a3670811cddf3da9fbd7276c66f15142e"
+                                      },
+                                      {
+                                          "path":  "requests/dave.eml",
+                                          "bytes":  1224,
+                                          "sha256":  "8e8dd4f67972efb66fb2c5d1f362128d9a1a1435c4faf7ca90d1ae852c28d232"
+                                      },
+                                      {
+                                          "path":  "requests/dave.md",
+                                          "bytes":  1056,
+                                          "sha256":  "edab7442ef74d6ec596f3efe0ea29b58aee80de0cba383455a4ed8be998387ef"
+                                      },
+                                      {
+                                          "path":  "summary.md",
+                                          "bytes":  702,
+                                          "sha256":  "493fe5430083b81ef10478b005dd86f60fd57c6ac97cd20fd6b5dec818eeea2a"
+                                      }
+                                  ]
+                    }
+                ]
+}

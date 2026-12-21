@@ -20,8 +20,9 @@ Describe 'Repository hygiene' {
 
     It 'the module exports exactly the documented commands' {
         (Get-Command -Module ComplianceEvidence | ForEach-Object Name | Sort-Object) | Should -Be @(
-            'Get-EvidenceCalendar', 'Get-EvidenceDueControls', 'Get-EvidenceStatus', 'Install-EvidenceSchedule', 'Invoke-EvidenceRetry',
-            'Invoke-EvidenceRun', 'New-EvidenceIndex', 'Send-EvidenceNotification', 'Test-EvidenceIntegrity')
+            'Complete-AccessReview', 'Find-AccessReviewExport', 'Get-AccessReviewCalendar', 'Get-AccessReviewFinding', 'Get-EvidenceCalendar',
+            'Get-EvidenceDueControls', 'Get-EvidenceStatus', 'Install-EvidenceSchedule', 'Invoke-EvidenceRetry',
+            'Invoke-EvidenceRun', 'New-EvidenceIndex', 'Send-EvidenceNotification', 'Start-AccessReview', 'Test-EvidenceIntegrity')
     }
 
     It 'collectors contain no write verbs towards AWS' {

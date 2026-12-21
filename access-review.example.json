@@ -1,0 +1,35 @@
+{
+  "controlId": "ACCESS-REVIEW",
+  "name": "Quarterly access review",
+  "framework": "ISO 27001:2022 A.5.18 / A.8.2 | SOC 2 CC6.2 / CC6.3",
+  "calendar": {
+    "months": [2, 5, 8, 11],
+    "weekday": "monday",
+    "dueBusinessDays": 10,
+    "holidays": []
+  },
+  "rules": {
+    "staleDays": 90,
+    "corporateDomains": ["example.com"],
+    "legacyDomains": ["example.net"],
+    "serviceAccountPattern": "^(svc|bot|service)[-_.]"
+  },
+  "channel": {
+    "provider": "Eml",
+    "from": "access-review@example.com"
+  },
+  "owners": [
+    { "id": "alice", "name": "Alice Example", "email": "alice@example.com" },
+    { "id": "bob", "name": "Bob Builder", "email": "bob@example.com" },
+    { "id": "carol", "name": "Carol Compliance", "email": "carol@example.com" },
+    { "id": "dave", "name": "Dave Devops", "email": "dave@example.com" }
+  ],
+  "registry": { "label": "HR access registry", "owner": "carol" },
+  "systems": [
+    { "id": "directory", "label": "Identity directory", "type": "directory", "owner": "alice" },
+    { "id": "edge", "label": "DNS / edge console", "type": "edge", "owner": "alice" },
+    { "id": "tickets", "label": "Ticketing suite", "type": "tickets", "owner": "bob" },
+    { "id": "code", "label": "Source hosting", "type": "code", "owner": "bob" },
+    { "id": "cloud", "label": "Cloud accounts", "type": "cloud", "owner": "dave", "request": "Include the SSO assignments (direct and through groups) and the local IAM users. The collector access-review-aws-iam produces the IAM part." }
+  ]
+}

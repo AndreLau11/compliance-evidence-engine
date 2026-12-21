@@ -1,3 +1,6 @@
 * text=auto eol=lf
 # Sample evidence is hashed: never normalise its line endings
 examples/sample-output/** -text
+
+# The access-review sample is hashed too: never normalise its line endings
+examples/access-review/sample-output/** -text

@@ -1,0 +1,3 @@
+email,name,super_admin,two_factor,status
+alice.example@example.com,Alice Example,yes,on,active
+bob.builder@example.com,Bob Builder,no,off,active
