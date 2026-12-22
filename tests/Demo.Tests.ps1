@@ -11,6 +11,10 @@
             $items = foreach ($x in $o) { ConvertTo-CanonicalJson $x }
             return '[' + (@($items) -join ',') + ']'
         }
+        if ($o -is [int] -or $o -is [long] -or $o -is [double] -or $o -is [decimal] -or $o -is [single]) {
+            # 100 y 100.0 son el mismo valor (5.1 y 7 los escriben distinto)
+            return ([double]$o).ToString('R', [Globalization.CultureInfo]::InvariantCulture)
+        }
         return (ConvertTo-Json -InputObject $o -Compress)
     }
     . (Join-Path $PSScriptRoot 'TestHelpers.ps1')
