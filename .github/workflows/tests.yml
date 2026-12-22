@@ -38,6 +38,13 @@ jobs:
         shell: pwsh
         run: ./examples/Invoke-Demo.ps1 -OutDir "$env:RUNNER_TEMP/demo-out" -Quiet
 
+      - name: Paquete para el auditor (humo, sobre la salida de la demo)
+        shell: pwsh
+        run: |
+          ./scripts/New-AuditorPackage.ps1 -CalendarPath ./controls.example.json -Root "$env:RUNNER_TEMP/demo-out/data" `
+            -Period 2026-10 -Date 2026-10-06 -OutDir "$env:RUNNER_TEMP/pkg"
+          if (-not (Test-Path "$env:RUNNER_TEMP/pkg/evidence-package-2026-10.zip")) { throw 'no se genero el paquete' }
+
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4

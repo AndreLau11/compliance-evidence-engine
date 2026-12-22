@@ -11,13 +11,13 @@
                         "folder":  "evidence/CTRL-004/2026-10-02_2",
                         "result":  "OK",
                         "collector":  "backup-verification 1.0.0",
-                        "findings":  1,
+                        "findings":  0,
                         "finishedUtc":  "2026-10-02T12:00:00Z",
                         "integrity":  "Valid",
                         "integrityDetail":  [
 
                                             ],
-                        "manifestSha256":  "9b861e658dbe7740146150a793bad2a7f2d37b22244a1d1d2fa5783fa09ab251",
+                        "manifestSha256":  "b1f0e7430fac8a06fbbcd807246807f10775bd3474f71c3de5119b19667878e7",
                         "files":  [
                                       {
                                           "path":  "backup-failed-jobs.csv",
@@ -26,18 +26,18 @@
                                       },
                                       {
                                           "path":  "backup-last-recovery-points.csv",
-                                          "bytes":  465,
-                                          "sha256":  "90895f7035e6108dc6ef17e770c3a66540c4f63c0abb9285e6f8da3e4800b189"
+                                          "bytes":  461,
+                                          "sha256":  "f8ed30cec3a2bf77e6469f6670a006cb7fbd2747f5b4134611448d0384bb4c04"
                                       },
                                       {
                                           "path":  "findings.json",
-                                          "bytes":  624,
-                                          "sha256":  "b1071d4cf6a67d9a8755a89d382c79b9e576e6a93ce0b9017f1fa9b5199cdf13"
+                                          "bytes":  294,
+                                          "sha256":  "53280dda86eb191ee93e0459e383b6221747930c2605259ac8a90d012697226d"
                                       },
                                       {
                                           "path":  "summary.md",
-                                          "bytes":  667,
-                                          "sha256":  "a895be61611729291e4c1c055d74b73687c019325f3f4e7fcc4d93b2bb9911b4"
+                                          "bytes":  663,
+                                          "sha256":  "1cbade71f6b7dc033653416881cbc7ba3f12d4a7930fa299670b9516d57b2e09"
                                       }
                                   ]
                     },
@@ -50,13 +50,13 @@
                         "folder":  "evidence/CTRL-002/2026-10-02",
                         "result":  "OK",
                         "collector":  "backup-verification 1.0.0",
-                        "findings":  3,
+                        "findings":  2,
                         "finishedUtc":  "2026-10-02T12:00:00Z",
                         "integrity":  "Valid",
                         "integrityDetail":  [
 
                                             ],
-                        "manifestSha256":  "f8b68c96e0b979c153378d5624e8ba2be1719d2cedcd94124d874a9442dcb41f",
+                        "manifestSha256":  "2ec52a783dea321e0a3e612c85f61b1aea49026f58313485c61f8c85b71fbdb5",
                         "files":  [
                                       {
                                           "path":  "backup-failed-jobs.csv",
@@ -65,18 +65,18 @@
                                       },
                                       {
                                           "path":  "backup-last-recovery-points.csv",
-                                          "bytes":  465,
-                                          "sha256":  "90895f7035e6108dc6ef17e770c3a66540c4f63c0abb9285e6f8da3e4800b189"
+                                          "bytes":  461,
+                                          "sha256":  "f8ed30cec3a2bf77e6469f6670a006cb7fbd2747f5b4134611448d0384bb4c04"
                                       },
                                       {
                                           "path":  "findings.json",
-                                          "bytes":  1305,
-                                          "sha256":  "1aa9803ed9321ef1c4a252b63bfa27a8e4a173f77878a7ead90bc07859f90629"
+                                          "bytes":  972,
+                                          "sha256":  "9e13e5c24f747c48f688e33dbc621a23ff55938252c88fe5afc454b2ab0c3c18"
                                       },
                                       {
                                           "path":  "summary.md",
-                                          "bytes":  864,
-                                          "sha256":  "81f458c3609ff27f0f325dc22ddf00606a9f2799f5c282cd2522280a17917557"
+                                          "bytes":  860,
+                                          "sha256":  "afb2143e25a12abb6aca0c7e512928dce1d125ab0f06157f419331217c51938b"
                                       }
                                   ]
                     },

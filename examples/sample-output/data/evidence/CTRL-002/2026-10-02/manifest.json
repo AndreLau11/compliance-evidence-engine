@@ -17,14 +17,14 @@
     "runner":  "ComplianceEvidence/2.0.0 PowerShell/5.1",
     "result":  "OK",
     "error":  "",
-    "summary":  "5 resource(s): 1 stale (\u003e48 h), 0 without recovery point; 2 failed job(s) in 2026-09",
-    "findings":  3,
+    "summary":  "5 resource(s): 0 stale (\u003e48 h), 0 without recovery point; 2 failed job(s) in 2026-09",
+    "findings":  2,
     "metrics":  {
-                    "coveragePct":  80,
+                    "coveragePct":  100,
                     "failedJobs":  2,
                     "noBackup":  0,
                     "resources":  5,
-                    "stale":  1
+                    "stale":  0
                 },
     "verdict":  {
                     "status":  "Parcial",
@@ -47,7 +47,7 @@
                                   }
                               ],
                     "evaluatedUtc":  "2026-10-02T12:00:00Z",
-                    "findingsNet":  3,
+                    "findingsNet":  2,
                     "findingsExcepted":  0,
                     "excepted":  [
 
@@ -76,7 +76,7 @@
                    },
     "diff":  {
                  "previous":  "",
-                 "new":  3,
+                 "new":  2,
                  "resolved":  0,
                  "persistent":  0,
                  "worsened":  0,
@@ -95,18 +95,18 @@
                   },
                   {
                       "path":  "backup-last-recovery-points.csv",
-                      "bytes":  465,
-                      "sha256":  "90895f7035e6108dc6ef17e770c3a66540c4f63c0abb9285e6f8da3e4800b189"
+                      "bytes":  461,
+                      "sha256":  "f8ed30cec3a2bf77e6469f6670a006cb7fbd2747f5b4134611448d0384bb4c04"
                   },
                   {
                       "path":  "findings.json",
-                      "bytes":  1305,
-                      "sha256":  "1aa9803ed9321ef1c4a252b63bfa27a8e4a173f77878a7ead90bc07859f90629"
+                      "bytes":  972,
+                      "sha256":  "9e13e5c24f747c48f688e33dbc621a23ff55938252c88fe5afc454b2ab0c3c18"
                   },
                   {
                       "path":  "summary.md",
-                      "bytes":  864,
-                      "sha256":  "81f458c3609ff27f0f325dc22ddf00606a9f2799f5c282cd2522280a17917557"
+                      "bytes":  860,
+                      "sha256":  "afb2143e25a12abb6aca0c7e512928dce1d125ab0f06157f419331217c51938b"
                   }
               ]
 }

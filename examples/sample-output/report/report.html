@@ -2,7 +2,7 @@
 <style>body{font-family:system-ui,sans-serif;margin:2rem auto;max-width:1100px;padding:0 1rem;color:#1b1f23}table{border-collapse:collapse;width:100%;margin:.6rem 0 1.2rem}th,td{border:1px solid #d0d7de;padding:.3rem .55rem;text-align:left;font-size:.85rem;vertical-align:top}th{background:#f6f8fa}code{font-size:.8rem}h1{font-size:1.5rem}h2{margin-top:2rem;border-bottom:1px solid #d0d7de;padding-bottom:.2rem}@media(prefers-color-scheme:dark){body{background:#0d1117;color:#e6edf3}th{background:#161b22}th,td{border-color:#30363d}a{color:#58a6ff}}</style></head><body>
 <h1>Reporte de cumplimiento - Acme Corp</h1>
 <p>Periodo: <b>2026-10</b> (2026-10-01 a 2026-10-31) | Corte: 2026-10-06</p>
-<p><b>Veredictos (&#250;ltima evidencia de cada control):</b> ✅ Cumple: 0 | ⚠️ Parcial: 2 | ❌ No cumple: 2 | ⚪ Sin regla: 0</p>
+<p><b>Veredictos (&#250;ltima evidencia de cada control):</b> ✅ Cumple: 1 | ⚠️ Parcial: 1 | ❌ No cumple: 2 | ⚪ Sin regla: 0</p>
 <p><b>Vigencia:</b> Vigentes 3 | Por vencer 0 | VENCIDAS 1 | Sin evidencia 2</p>
 <p><b>Cadena de custodia:</b> Valid (6 eslabones, 0 anteriores a la cadena)</p>
 <h2>Veredicto por control</h2>
@@ -10,14 +10,14 @@
 <tr><td>CTRL-001</td><td>Credenciales IAM sin uso por m&#225;s de 90 d&#237;as</td><td>❌ No cumple</td><td>2026-10-01</td><td>Vigente (hasta 2026-11-06)</td><td>hallazgos critical/high &lt;= 0; hallazgos &lt;= 0; 2 hallazgo(s) vuelven a contar: su excepci&#243;n venci&#243;</td><td>2</td></tr>
 <tr><td>CTRL-002</td><td>Respaldos: trabajos fallidos del mes anterior</td><td>⚠️ Parcial</td><td>2026-10-02</td><td>Vigente (hasta 2026-11-07)</td><td>failedJobs &lt;= 0</td><td>0</td></tr>
 <tr><td>CTRL-003</td><td>Inventario de llaves SSH de EC2</td><td>❌ No cumple</td><td>2026-10-01</td><td>Vigente (hasta 2027-01-11)</td><td>cobertura &gt;= 90%; hallazgos &lt;= 0</td><td>0</td></tr>
-<tr><td>CTRL-004</td><td>Respaldos: frescura de los &#250;ltimos puntos de recuperaci&#243;n</td><td>⚠️ Parcial</td><td>2026-10-02</td><td>VENCIDA (hasta 2026-10-04)</td><td>hallazgos &lt;= 0</td><td>0</td></tr>
+<tr><td>CTRL-004</td><td>Respaldos: frescura de los &#250;ltimos puntos de recuperaci&#243;n</td><td>✅ Cumple</td><td>2026-10-02</td><td>VENCIDA (hasta 2026-10-04)</td><td></td><td>0</td></tr>
 </tbody></table>
 <h2>Eficacia por control (cl&#225;usula 9.1)</h2>
 <table><thead><tr><th>Control</th><th>Evaluaciones</th><th>Cumple</th><th>Parcial</th><th>No cumple</th><th>Eficacia</th><th>&#218;ltima</th></tr></thead><tbody>
 <tr><td>CTRL-001</td><td>1</td><td>0</td><td>0</td><td>1</td><td>░░░░░░░░░░ 0%</td><td>NoCumple</td></tr>
 <tr><td>CTRL-002</td><td>1</td><td>0</td><td>1</td><td>0</td><td>░░░░░░░░░░ 0%</td><td>Parcial</td></tr>
 <tr><td>CTRL-003</td><td>1</td><td>0</td><td>0</td><td>1</td><td>░░░░░░░░░░ 0%</td><td>NoCumple</td></tr>
-<tr><td>CTRL-004</td><td>3</td><td>0</td><td>2</td><td>1</td><td>░░░░░░░░░░ 0%</td><td>Parcial</td></tr>
+<tr><td>CTRL-004</td><td>3</td><td>1</td><td>1</td><td>1</td><td>███░░░░░░░ 33.3%</td><td>Parcial</td></tr>
 </tbody></table>
 <h2>Cobertura por marco</h2>
 <table><thead><tr><th>Marco</th><th>Referencias</th><th>Con evidencia</th><th>Cobertura</th><th>Cumple</th><th>Parcial</th><th>No cumple</th><th>Vencida</th><th>Sin evidencia</th><th>Sin cobertura</th></tr></thead><tbody>
@@ -43,10 +43,10 @@
 <table><thead><tr><th>Referencia</th><th>T&#237;tulo</th><th>Estado</th><th>Controles</th></tr></thead><tbody>
 <tr><td>CC6.1</td><td>Acceso l&#243;gico: controles de seguridad sobre activos protegidos</td><td>NoCumple</td><td>CTRL-001, CTRL-003, CTRL-005, CTRL-006</td></tr>
 <tr><td>CC6.2</td><td>Registro y autorizaci&#243;n de usuarios antes de dar credenciales</td><td>NoCumple</td><td>CTRL-001, CTRL-005</td></tr>
-<tr><td>CC6.3</td><td>Altas</td><td>NoCumple</td><td>CTRL-001, CTRL-005</td></tr>
+<tr><td>CC6.3</td><td>Altas, cambios y bajas de acceso seg&#250;n el menor privilegio</td><td>NoCumple</td><td>CTRL-001, CTRL-005</td></tr>
 <tr><td>CC6.6</td><td>Protecci&#243;n contra amenazas fuera de los l&#237;mites del sistema</td><td>SinCobertura</td><td></td></tr>
 <tr><td>CC7.2</td><td>Monitoreo de anomal&#237;as y eventos de seguridad</td><td>SinCobertura</td><td></td></tr>
-<tr><td>A1.2</td><td>Protecciones ambientales</td><td>Vencida</td><td>CTRL-002, CTRL-004</td></tr>
+<tr><td>A1.2</td><td>Protecciones ambientales, respaldos e infraestructura de recuperaci&#243;n</td><td>Vencida</td><td>CTRL-002, CTRL-004</td></tr>
 <tr><td>A1.3</td><td>Pruebas de los procedimientos de recuperaci&#243;n</td><td>Vencida</td><td>CTRL-002, CTRL-004</td></tr>
 </tbody></table>
 <h3>NIST CSF 2.0</h3>
@@ -54,7 +54,7 @@
 <tr><td>PR.AA-01</td><td>Identidades y credenciales gestionadas</td><td>NoCumple</td><td>CTRL-001, CTRL-003, CTRL-005, CTRL-006</td></tr>
 <tr><td>PR.AA-05</td><td>Permisos de acceso con menor privilegio</td><td>NoCumple</td><td>CTRL-001, CTRL-005</td></tr>
 <tr><td>PR.DS-01</td><td>Confidencialidad de los datos en reposo</td><td>SinCobertura</td><td></td></tr>
-<tr><td>PR.DS-11</td><td>Respaldos creados</td><td>Vencida</td><td>CTRL-002, CTRL-004</td></tr>
+<tr><td>PR.DS-11</td><td>Respaldos creados, protegidos, mantenidos y probados</td><td>Vencida</td><td>CTRL-002, CTRL-004</td></tr>
 <tr><td>DE.CM-01</td><td>Monitoreo de redes y servicios de red</td><td>SinCobertura</td><td></td></tr>
 </tbody></table>
 <h3>CIS AWS Foundations v3</h3>
@@ -69,9 +69,9 @@
 <h2>Qu&#233; cambi&#243; desde la corrida anterior</h2>
 <table><thead><tr><th>Control</th><th>Fecha</th><th>Anterior</th><th>Nuevos</th><th>Resueltos</th><th>Persisten</th><th>Empeoraron</th><th>Cobertura</th></tr></thead><tbody>
 <tr><td>CTRL-001</td><td>2026-10-01</td><td>(primera)</td><td>4</td><td>0</td><td>0</td><td>0</td><td></td></tr>
-<tr><td>CTRL-002</td><td>2026-10-02</td><td>(primera)</td><td>3</td><td>0</td><td>0</td><td>0</td><td></td></tr>
+<tr><td>CTRL-002</td><td>2026-10-02</td><td>(primera)</td><td>2</td><td>0</td><td>0</td><td>0</td><td></td></tr>
 <tr><td>CTRL-003</td><td>2026-10-01</td><td>(primera)</td><td>2</td><td>0</td><td>0</td><td>0</td><td></td></tr>
-<tr><td>CTRL-004</td><td>2026-10-02</td><td>2026-10-02</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0.0 pts</td></tr>
+<tr><td>CTRL-004</td><td>2026-10-02</td><td>2026-10-02</td><td>0</td><td>1</td><td>0</td><td>0</td><td>+20.0 pts</td></tr>
 </tbody></table>
 <h2>Excepciones (riesgos aceptados)</h2>
 <table><thead><tr><th>Control</th><th>Recurso</th><th>Hallazgo</th><th>Estado</th><th>Vence</th><th>Aprobador</th><th>Motivo</th></tr></thead><tbody>
@@ -88,11 +88,11 @@
 <tr><td>2026-10-01</td><td>CTRL-004</td><td>FAILED</td><td>❌ No cumple</td><td><a href="evidence/CTRL-004/2026-10-01/manifest.json">manifest.json</a></td></tr>
 <tr><td>2026-10-02</td><td>CTRL-002</td><td>OK</td><td>⚠️ Parcial</td><td><a href="evidence/CTRL-002/2026-10-02/manifest.json">manifest.json</a></td></tr>
 <tr><td>2026-10-02</td><td>CTRL-004</td><td>OK</td><td>⚠️ Parcial</td><td><a href="evidence/CTRL-004/2026-10-02/manifest.json">manifest.json</a></td></tr>
-<tr><td>2026-10-02</td><td>CTRL-004</td><td>OK</td><td>⚠️ Parcial</td><td><a href="evidence/CTRL-004/2026-10-02_2/manifest.json">manifest.json</a></td></tr>
+<tr><td>2026-10-02</td><td>CTRL-004</td><td>OK</td><td>✅ Cumple</td><td><a href="evidence/CTRL-004/2026-10-02_2/manifest.json">manifest.json</a></td></tr>
 </tbody></table>
 <h2>Cadena de custodia</h2>
 <ul>
-<li>Estado: <b>Valid</b>, eslabones: 6, cabeza (SHA-256 del &#250;ltimo manifiesto): <code>9b861e658dbe7740146150a793bad2a7f2d37b22244a1d1d2fa5783fa09ab251</code></li>
+<li>Estado: <b>Valid</b>, eslabones: 6, cabeza (SHA-256 del &#250;ltimo manifiesto): <code>b1f0e7430fac8a06fbbcd807246807f10775bd3474f71c3de5119b19667878e7</code></li>
 <li>Verificar: <code>Test-EvidenceChain -Root &lt;ra&#237;z&gt; -Deep</code> (recalcula los hashes de todos los archivos y la cadena entre manifiestos).</li>
 </ul>
 </body></html>

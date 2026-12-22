@@ -1,19 +1,13 @@
 {
     "schemaVersion":  1,
     "items":  [
-                  {
-                      "key":  "vol-reports|recovery-point-stale",
-                      "resource":  "vol-reports",
-                      "finding":  "recovery-point-stale",
-                      "severity":  "medium",
-                      "detail":  "130 h sin punto de recuperacion"
-                  }
+
               ],
     "metrics":  {
-                    "coveragePct":  80,
+                    "coveragePct":  100,
                     "failedJobs":  0,
                     "noBackup":  0,
                     "resources":  5,
-                    "stale":  1
+                    "stale":  0
                 }
 }

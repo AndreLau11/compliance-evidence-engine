@@ -2,7 +2,7 @@
 
 Periodo: **2026-10** (2026-10-01 a 2026-10-31) | Corte: 2026-10-06
 
-**Veredictos (última evidencia de cada control):** ✅ Cumple: 0 | ⚠️ Parcial: 2 | ❌ No cumple: 2 | ⚪ Sin regla: 0
+**Veredictos (última evidencia de cada control):** ✅ Cumple: 1 | ⚠️ Parcial: 1 | ❌ No cumple: 2 | ⚪ Sin regla: 0
 **Vigencia:** Vigentes 3 | Por vencer 0 | VENCIDAS 1 | Sin evidencia 2
 **Cadena de custodia:** Valid (6 eslabones, 0 anteriores a la cadena)
 
@@ -13,7 +13,7 @@ Periodo: **2026-10** (2026-10-01 a 2026-10-31) | Corte: 2026-10-06
 | CTRL-001 | Credenciales IAM sin uso por más de 90 días | ❌ No cumple | 2026-10-01 | Vigente (hasta 2026-11-06) | hallazgos critical/high <= 0; hallazgos <= 0; 2 hallazgo(s) vuelven a contar: su excepción venció | 2 |
 | CTRL-002 | Respaldos: trabajos fallidos del mes anterior | ⚠️ Parcial | 2026-10-02 | Vigente (hasta 2026-11-07) | failedJobs <= 0 | 0 |
 | CTRL-003 | Inventario de llaves SSH de EC2 | ❌ No cumple | 2026-10-01 | Vigente (hasta 2027-01-11) | cobertura >= 90%; hallazgos <= 0 | 0 |
-| CTRL-004 | Respaldos: frescura de los últimos puntos de recuperación | ⚠️ Parcial | 2026-10-02 | VENCIDA (hasta 2026-10-04) | hallazgos <= 0 | 0 |
+| CTRL-004 | Respaldos: frescura de los últimos puntos de recuperación | ✅ Cumple | 2026-10-02 | VENCIDA (hasta 2026-10-04) |  | 0 |
 
 ## Eficacia por control (cláusula 9.1)
 
@@ -22,7 +22,7 @@ Periodo: **2026-10** (2026-10-01 a 2026-10-31) | Corte: 2026-10-06
 | CTRL-001 | 1 | 0 | 0 | 1 | ░░░░░░░░░░ 0% | NoCumple |
 | CTRL-002 | 1 | 0 | 1 | 0 | ░░░░░░░░░░ 0% | Parcial |
 | CTRL-003 | 1 | 0 | 0 | 1 | ░░░░░░░░░░ 0% | NoCumple |
-| CTRL-004 | 3 | 0 | 2 | 1 | ░░░░░░░░░░ 0% | Parcial |
+| CTRL-004 | 3 | 1 | 1 | 1 | ███░░░░░░░ 33.3% | Parcial |
 
 ## Cobertura por marco
 
@@ -55,10 +55,10 @@ _El mapeo evidencia -> referencia es referencial (frameworks/evidence-map.csv) y
 |---|---|---|---|
 | CC6.1 | Acceso lógico: controles de seguridad sobre activos protegidos | NoCumple | CTRL-001, CTRL-003, CTRL-005, CTRL-006 |
 | CC6.2 | Registro y autorización de usuarios antes de dar credenciales | NoCumple | CTRL-001, CTRL-005 |
-| CC6.3 | Altas | NoCumple | CTRL-001, CTRL-005 |
+| CC6.3 | Altas, cambios y bajas de acceso según el menor privilegio | NoCumple | CTRL-001, CTRL-005 |
 | CC6.6 | Protección contra amenazas fuera de los límites del sistema | SinCobertura |  |
 | CC7.2 | Monitoreo de anomalías y eventos de seguridad | SinCobertura |  |
-| A1.2 | Protecciones ambientales | Vencida | CTRL-002, CTRL-004 |
+| A1.2 | Protecciones ambientales, respaldos e infraestructura de recuperación | Vencida | CTRL-002, CTRL-004 |
 | A1.3 | Pruebas de los procedimientos de recuperación | Vencida | CTRL-002, CTRL-004 |
 
 ### NIST CSF 2.0
@@ -68,7 +68,7 @@ _El mapeo evidencia -> referencia es referencial (frameworks/evidence-map.csv) y
 | PR.AA-01 | Identidades y credenciales gestionadas | NoCumple | CTRL-001, CTRL-003, CTRL-005, CTRL-006 |
 | PR.AA-05 | Permisos de acceso con menor privilegio | NoCumple | CTRL-001, CTRL-005 |
 | PR.DS-01 | Confidencialidad de los datos en reposo | SinCobertura |  |
-| PR.DS-11 | Respaldos creados | Vencida | CTRL-002, CTRL-004 |
+| PR.DS-11 | Respaldos creados, protegidos, mantenidos y probados | Vencida | CTRL-002, CTRL-004 |
 | DE.CM-01 | Monitoreo de redes y servicios de red | SinCobertura |  |
 
 ### CIS AWS Foundations v3
@@ -87,9 +87,9 @@ _El mapeo evidencia -> referencia es referencial (frameworks/evidence-map.csv) y
 | Control | Fecha | Anterior | Nuevos | Resueltos | Persisten | Empeoraron | Cobertura |
 |---|---|---|---|---|---|---|---|
 | CTRL-001 | 2026-10-01 | (primera) | 4 | 0 | 0 | 0 |  |
-| CTRL-002 | 2026-10-02 | (primera) | 3 | 0 | 0 | 0 |  |
+| CTRL-002 | 2026-10-02 | (primera) | 2 | 0 | 0 | 0 |  |
 | CTRL-003 | 2026-10-01 | (primera) | 2 | 0 | 0 | 0 |  |
-| CTRL-004 | 2026-10-02 | 2026-10-02 | 0 | 0 | 1 | 0 | 0.0 pts |
+| CTRL-004 | 2026-10-02 | 2026-10-02 | 0 | 1 | 0 | 0 | +20.0 pts |
 
 ## Excepciones (riesgos aceptados)
 
@@ -110,9 +110,9 @@ _El mapeo evidencia -> referencia es referencial (frameworks/evidence-map.csv) y
 | 2026-10-01 | CTRL-004 | FAILED | ❌ No cumple | [manifest.json](evidence/CTRL-004/2026-10-01/manifest.json) |
 | 2026-10-02 | CTRL-002 | OK | ⚠️ Parcial | [manifest.json](evidence/CTRL-002/2026-10-02/manifest.json) |
 | 2026-10-02 | CTRL-004 | OK | ⚠️ Parcial | [manifest.json](evidence/CTRL-004/2026-10-02/manifest.json) |
-| 2026-10-02 | CTRL-004 | OK | ⚠️ Parcial | [manifest.json](evidence/CTRL-004/2026-10-02_2/manifest.json) |
+| 2026-10-02 | CTRL-004 | OK | ✅ Cumple | [manifest.json](evidence/CTRL-004/2026-10-02_2/manifest.json) |
 
 ## Cadena de custodia
 
-- Estado: **Valid**, eslabones: 6, cabeza (SHA-256 del último manifiesto): `9b861e658dbe7740146150a793bad2a7f2d37b22244a1d1d2fa5783fa09ab251`
+- Estado: **Valid**, eslabones: 6, cabeza (SHA-256 del último manifiesto): `b1f0e7430fac8a06fbbcd807246807f10775bd3474f71c3de5119b19667878e7`
 - Verificar: `Test-EvidenceChain -Root <raíz> -Deep` (recalcula los hashes de todos los archivos y la cadena entre manifiestos).

@@ -17,24 +17,24 @@
     "runner":  "ComplianceEvidence/2.0.0 PowerShell/5.1",
     "result":  "OK",
     "error":  "",
-    "summary":  "5 resource(s): 1 stale (\u003e36 h), 0 without recovery point; 0 failed job(s) in 2026-10",
-    "findings":  1,
+    "summary":  "5 resource(s): 0 stale (\u003e36 h), 0 without recovery point; 0 failed job(s) in 2026-10",
+    "findings":  0,
     "metrics":  {
-                    "coveragePct":  80,
+                    "coveragePct":  100,
                     "failedJobs":  0,
                     "noBackup":  0,
                     "resources":  5,
-                    "stale":  1
+                    "stale":  0
                 },
     "verdict":  {
-                    "status":  "Parcial",
-                    "symbol":  "⚠️",
-                    "label":  "Parcial",
+                    "status":  "Cumple",
+                    "symbol":  "✅",
+                    "label":  "Cumple",
                     "rules":  [
                                   {
                                       "rule":  "cobertura \u003e= 75%",
                                       "expected":  75,
-                                      "actual":  80,
+                                      "actual":  100,
                                       "passed":  true,
                                       "onFail":  "NoCumple"
                                   },
@@ -48,13 +48,13 @@
                                   {
                                       "rule":  "hallazgos \u003c= 0",
                                       "expected":  0,
-                                      "actual":  1,
-                                      "passed":  false,
+                                      "actual":  0,
+                                      "passed":  true,
                                       "onFail":  "Parcial"
                                   }
                               ],
                     "evaluatedUtc":  "2026-10-02T12:00:00Z",
-                    "findingsNet":  1,
+                    "findingsNet":  0,
                     "findingsExcepted":  0,
                     "excepted":  [
 
@@ -84,14 +84,14 @@
     "diff":  {
                  "previous":  "evidence/CTRL-004/2026-10-02",
                  "new":  0,
-                 "resolved":  0,
-                 "persistent":  1,
+                 "resolved":  1,
+                 "persistent":  0,
                  "worsened":  0,
-                 "coverageDeltaPct":  0
+                 "coverageDeltaPct":  20
              },
     "chain":  {
                   "sequence":  6,
-                  "previousManifestSha256":  "f8b68c96e0b979c153378d5624e8ba2be1719d2cedcd94124d874a9442dcb41f",
+                  "previousManifestSha256":  "2ec52a783dea321e0a3e612c85f61b1aea49026f58313485c61f8c85b71fbdb5",
                   "previousFolder":  "evidence/CTRL-002/2026-10-02"
               },
     "files":  [
@@ -102,18 +102,18 @@
                   },
                   {
                       "path":  "backup-last-recovery-points.csv",
-                      "bytes":  465,
-                      "sha256":  "90895f7035e6108dc6ef17e770c3a66540c4f63c0abb9285e6f8da3e4800b189"
+                      "bytes":  461,
+                      "sha256":  "f8ed30cec3a2bf77e6469f6670a006cb7fbd2747f5b4134611448d0384bb4c04"
                   },
                   {
                       "path":  "findings.json",
-                      "bytes":  624,
-                      "sha256":  "b1071d4cf6a67d9a8755a89d382c79b9e576e6a93ce0b9017f1fa9b5199cdf13"
+                      "bytes":  294,
+                      "sha256":  "53280dda86eb191ee93e0459e383b6221747930c2605259ac8a90d012697226d"
                   },
                   {
                       "path":  "summary.md",
-                      "bytes":  667,
-                      "sha256":  "a895be61611729291e4c1c055d74b73687c019325f3f4e7fcc4d93b2bb9911b4"
+                      "bytes":  663,
+                      "sha256":  "1cbade71f6b7dc033653416881cbc7ba3f12d4a7930fa299670b9516d57b2e09"
                   }
               ]
 }

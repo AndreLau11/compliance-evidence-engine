@@ -10,15 +10,15 @@ ISO27001,A.8.15,Registro de eventos
 ISO27001,A.8.24,Uso de criptografía
 SOC2,CC6.1,Acceso lógico: controles de seguridad sobre activos protegidos
 SOC2,CC6.2,Registro y autorización de usuarios antes de dar credenciales
-SOC2,CC6.3,Altas, cambios y bajas de acceso según el menor privilegio
+SOC2,CC6.3,"Altas, cambios y bajas de acceso según el menor privilegio"
 SOC2,CC6.6,Protección contra amenazas fuera de los límites del sistema
 SOC2,CC7.2,Monitoreo de anomalías y eventos de seguridad
-SOC2,A1.2,Protecciones ambientales, respaldos e infraestructura de recuperación
+SOC2,A1.2,"Protecciones ambientales, respaldos e infraestructura de recuperación"
 SOC2,A1.3,Pruebas de los procedimientos de recuperación
 NISTCSF,PR.AA-01,Identidades y credenciales gestionadas
 NISTCSF,PR.AA-05,Permisos de acceso con menor privilegio
 NISTCSF,PR.DS-01,Confidencialidad de los datos en reposo
-NISTCSF,PR.DS-11,Respaldos creados, protegidos, mantenidos y probados
+NISTCSF,PR.DS-11,"Respaldos creados, protegidos, mantenidos y probados"
 NISTCSF,DE.CM-01,Monitoreo de redes y servicios de red
 CISAWS,1.4,Sin llave de acceso en la cuenta raíz
 CISAWS,1.5,MFA habilitado en la cuenta raíz

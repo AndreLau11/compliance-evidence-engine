@@ -41,7 +41,7 @@ function Show-Table {
 }
 
 # ---------------------------------------------------------------- simulated AWS
-$ctx = @{ Day = [datetime]'2026-10-01'; BreakBackup = $false }
+$ctx = @{ Day = [datetime]'2026-10-01'; BreakBackup = $false; Fixed = $false }
 $jobsJson = @(
     @{ BackupJobId = 'job-0001'; ResourceArn = 'res/db/orders-db'; ResourceType = 'RDS'; State = 'FAILED'; StatusMessage = 'Insufficient permissions on the backup role'; CreationDate = '2026-09-14T03:00:00Z'; BackupVaultName = 'main-vault' }
     @{ BackupJobId = 'job-0002'; ResourceArn = 'res/volume/vol-app-01'; ResourceType = 'EBS'; State = 'FAILED'; StatusMessage = 'Snapshot timed out'; CreationDate = '2026-09-27T03:30:00Z'; BackupVaultName = 'main-vault' }
@@ -74,7 +74,7 @@ $aws = {
                     [pscustomobject]@{ ResourceArn = 'res/db/orders-db'; ResourceType = 'RDS'; LastBackupTime = (& $h 9) }
                     [pscustomobject]@{ ResourceArn = 'res/volume/vol-app-01'; ResourceType = 'EBS'; LastBackupTime = (& $h 9.5) }
                     [pscustomobject]@{ ResourceArn = 'res/fs/shared-files'; ResourceType = 'EFS'; LastBackupTime = (& $h 22) }
-                    [pscustomobject]@{ ResourceArn = 'res/volume/vol-reports'; ResourceType = 'EBS'; LastBackupTime = (& $h 130) }
+                    [pscustomobject]@{ ResourceArn = 'res/volume/vol-reports'; ResourceType = 'EBS'; LastBackupTime = $(if ($ctx.Fixed) { & $h 10 } else { & $h 130 }) }
                     [pscustomobject]@{ ResourceArn = 'res/table/audit-log'; ResourceType = 'DynamoDB'; LastBackupTime = (& $h 20) }
                 ) })
         }
@@ -134,6 +134,8 @@ Say ''
 Say '== 2026-10-02 reintento: recupera la falla del dia anterior =='
 Show-Run (Invoke-EvidenceRetry -CalendarPath $calendar -Root $root -Date $ctx.Day -AwsInvoker $aws -Since ([datetime]'2026-10-01'))
 Say ''
+Say '(entre tanto alguien arregla el plan de respaldo de vol-reports)'
+$ctx.Fixed = $true
 Say '== 2026-10-02 corrida de nuevo: recoge lo que quedo LOCKED =='
 Show-Run (Invoke-EvidenceRun -CalendarPath $calendar -Root $root -Date $ctx.Day -AwsInvoker $aws)
 
@@ -172,7 +174,7 @@ Remove-Item -LiteralPath $tmp -Recurse -Force   # temp copy created by this demo
 $exc = Join-Path $repo 'exceptions.example.csv'
 Say ''
 Say '== veredicto por evidencia (reglas del calendario + excepciones con vencimiento) =='
-Say 'CTRL-001 con la excepcion vigente el 2026-10-01 (hallazgos de bob y svc-backup exceptuados hasta el 2026-10-05):'
+Say 'CTRL-001 el 2026-10-01: 4 hallazgos exceptuados con aprobador y vencimiento (los de bob y svc-backup solo hasta el 2026-10-05):'
 Show-Table -Rows @(Get-EvidenceVerdict -CalendarPath $calendar -Root $root -Date ([datetime]'2026-10-01') -ControlId CTRL-001) -Columns @('ControlId', 'Date', 'Label', 'FindingsNet', 'FindingsExcepted', 'StoredStatus')
 Say 'El mismo control re-evaluado el 2026-10-06: las excepciones vencieron y los hallazgos vuelven a contar:'
 Show-Table -Rows @(Get-EvidenceVerdict -CalendarPath $calendar -Root $root -Date $today -ControlId CTRL-001) -Columns @('ControlId', 'Date', 'Label', 'FindingsNet', 'FindingsExcepted', 'StoredStatus', @{ n = 'Failed'; e = { $_.Failed -join '; ' } })

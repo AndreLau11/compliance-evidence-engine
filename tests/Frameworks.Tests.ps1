@@ -1,4 +1,4 @@
-BeforeAll {
+﻿BeforeAll {
     . (Join-Path $PSScriptRoot 'TestHelpers.ps1')
     $script:Env = Enter-IsolatedEnvironment
     Import-Module $script:ModulePath -Force
@@ -78,6 +78,16 @@ Describe 'Tabla de mapeo que se distribuye con el repositorio' {
         $names = Get-ChildItem -LiteralPath $script:RealCollectors -Filter '*.ps1' | Where-Object { $_.Name -notlike '_*' } | ForEach-Object BaseName
         $mapped = InModuleScope ComplianceEvidence { (Import-CeeFrameworkMap -Path (Join-Path (Get-CeeDefaultFrameworksPath) 'evidence-map.csv')).Keys }
         foreach ($n in $names) { $mapped | Should -Contain $n }
+    }
+    It 'el catalogo no tiene filas rotas (titulo completo, marco conocido, sin repetidos)' {
+        $rows = InModuleScope ComplianceEvidence { @(Import-CeeFrameworkCatalog -Path (Join-Path (Get-CeeDefaultFrameworksPath) 'catalog.csv')) }
+        $rows.Count | Should -BeGreaterThan 20
+        foreach ($r in $rows) {
+            @('ISO27001', 'SOC2', 'NISTCSF', 'CISAWS') | Should -Contain $r.Framework
+            $r.RefId | Should -Not -BeNullOrEmpty
+            $r.Title.Length | Should -BeGreaterThan 8
+        }
+        @($rows | Group-Object { $_.Framework + '|' + $_.RefId } | Where-Object Count -gt 1).Count | Should -Be 0
     }
     It 'toda referencia mapeada existe en el catalogo de su marco' {
         $bad = InModuleScope ComplianceEvidence {

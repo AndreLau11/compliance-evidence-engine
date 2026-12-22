@@ -20,6 +20,7 @@ ControlId Period     Result Attempt Error
 --------- ------     ------ ------- -----
 CTRL-004  2026-10-01 OK           2
 
+(entre tanto alguien arregla el plan de respaldo de vol-reports)
 == 2026-10-02 corrida de nuevo: recoge lo que quedo LOCKED ==
 
 ControlId Period     Result Attempt Error
@@ -49,7 +50,7 @@ Subject: [Evidence] 2026-10-06: 1 overdue, 1 due today, 1 upcoming
 copia de CTRL-001 tras editar iam-unused-credentials.csv: Tampered -> MODIFIED iam-unused-credentials.csv
 
 == veredicto por evidencia (reglas del calendario + excepciones con vencimiento) ==
-CTRL-001 con la excepcion vigente el 2026-10-01 (hallazgos de bob y svc-backup exceptuados hasta el 2026-10-05):
+CTRL-001 el 2026-10-01: 4 hallazgos exceptuados con aprobador y vencimiento (los de bob y svc-backup solo hasta el 2026-10-05):
 
 ControlId Date       Label  FindingsNet FindingsExcepted StoredStatus
 --------- ----       -----  ----------- ---------------- ------------
@@ -65,9 +66,9 @@ Ultimo veredicto de cada control al 2026-10-06:
 ControlId Date       Label     FindingsNet FindingsExcepted Failed
 --------- ----       -----     ----------- ---------------- ------
 CTRL-001  2026-10-01 No cumple           2                2 hallazgos critical/high <= 0; hallazgos <= 0
-CTRL-002  2026-10-02 Parcial             3                0 failedJobs <= 0
+CTRL-002  2026-10-02 Parcial             2                0 failedJobs <= 0
 CTRL-003  2026-10-01 No cumple           2                0 cobertura >= 90%; hallazgos <= 0
-CTRL-004  2026-10-02 Parcial             1                0 hallazgos <= 0
+CTRL-004  2026-10-02 Cumple              0                0
 
 == eficacia por control en octubre (clausula 9.1) ==
 
@@ -76,7 +77,7 @@ ControlId Evaluated Cumple Parcial NoCumple EffectivenessPct
 CTRL-001          1      0       0        1                0
 CTRL-002          1      0       1        0                0
 CTRL-003          1      0       0        1                0
-CTRL-004          3      0       2        1                0
+CTRL-004          3      1       1        1             33.3
 
 == vigencia: evidencia valida hasta (frecuencia + gracia) ==
 Al 2026-10-06:
@@ -113,13 +114,13 @@ CIS AWS Foundations v3     6       1        16.7      0       0        1        
 
 ControlId Date       PreviousDate NewCount ResolvedCount PersistentCount CoverageDeltaPct Identical
 --------- ----       ------------ -------- ------------- --------------- ---------------- ---------
-CTRL-004  2026-10-02 2026-10-02          0             0               1                0      True
+CTRL-004  2026-10-02 2026-10-02          0             1               0               20     False
 
 == cadena de custodia: cada manifiesto lleva el SHA-256 del anterior ==
-cadena: Valid, 6 eslabones, cabeza 9b861e658dbe7740
+cadena: Valid, 6 eslabones, cabeza b1f0e7430fac8a06
 copia con un manifiesto editado: Broken -> BROKEN: el manifiesto anterior (secuencia 1) cambió: el hash no coincide [CTRL-003/2026-10-01]
 
 == reporte y paquete para el auditor ==
 reporte: report/report.md y report/report.html (periodo 2026-10)
-paquete: 6 evidencias, 32 archivos en el zip, cadena Valid, SHA-256 del zip 0bec34656ad00935...
+paquete: 6 evidencias, 32 archivos en el zip, cadena Valid, SHA-256 del zip c7bcbf13650ce973...
   incluye: report.html, verdicts.csv, framework-coverage.csv, chain.csv, LEEME-auditor.md, package-manifest.json

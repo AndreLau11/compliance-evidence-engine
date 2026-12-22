@@ -1,4 +1,4 @@
-BeforeAll {
+﻿BeforeAll {
     . (Join-Path $PSScriptRoot 'TestHelpers.ps1')
     $script:Env = Enter-IsolatedEnvironment
     Import-Module $script:ModulePath -Force
@@ -23,9 +23,11 @@ AfterAll {
 Describe 'Vigencia de la evidencia' {
     It 'el manifiesto guarda "valida hasta" = corrida + frecuencia + gracia' {
         $m = { param($id) [IO.File]::ReadAllText((Get-ChildItem -LiteralPath (Join-Path $script:Root "evidence/$id") -Recurse -Filter manifest.json | Select-Object -First 1).FullName) | ConvertFrom-Json }
-        (& $m 'M-1').validity.validUntil | Should -Be '2026-11-06'     # 2026-11-01 + 5 dias de gracia
-        (& $m 'D-1').validity.validUntil | Should -Be '2026-10-03'     # 2026-10-02 + 1
-        (& $m 'Q-1').validity.validUntil | Should -Be '2027-01-01'     # +3 meses, gracia propia 0
+        # PowerShell 7 convierte las fechas ISO del JSON a DateTime; se normaliza para comparar igual en 5.1 y 7
+        $day = { param($v) ([datetime]$v).ToString('yyyy-MM-dd') }
+        & $day (& $m 'M-1').validity.validUntil | Should -Be '2026-11-06'     # 2026-11-01 + 5 dias de gracia
+        & $day (& $m 'D-1').validity.validUntil | Should -Be '2026-10-03'     # 2026-10-02 + 1
+        & $day (& $m 'Q-1').validity.validUntil | Should -Be '2027-01-01'     # +3 meses, gracia propia 0
         (& $m 'M-1').validity.graceDays | Should -Be 5
     }
     It 'cambia de Vigente a PorVencer a VENCIDA con el paso del tiempo' {

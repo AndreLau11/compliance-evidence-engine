@@ -1,0 +1,2 @@
+2026-12-22 22:08:23 [INFO] == run for 2026-10-02 | 2 candidate(s) | ComplianceEvidence/2.0.0 PowerShell/5.1 ==
+2026-12-22 22:08:23 [WARN] Another run is in progress. Nothing was lost: pending controls are recorded as LOCKED and the retry will pick them up.
