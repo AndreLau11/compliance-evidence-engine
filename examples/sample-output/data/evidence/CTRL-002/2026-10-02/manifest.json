@@ -1,22 +1,92 @@
 {
     "schemaVersion":  1,
     "controlId":  "CTRL-002",
-    "controlName":  "Backups: failed jobs of the previous month",
+    "controlName":  "Respaldos: trabajos fallidos del mes anterior",
+    "baseControlId":  "CTRL-002",
+    "accountId":  "",
     "framework":  "ISO 27001:2022 A.8.13",
-    "owner":  "Infrastructure team",
+    "owner":  "Equipo de Infraestructura",
     "period":  "2026-10",
     "runDate":  "2026-10-02",
-    "startedUtc":  "2026-12-21T19:01:54Z",
-    "finishedUtc":  "2026-12-21T19:01:54Z",
+    "startedUtc":  "2026-10-02T12:00:00Z",
+    "finishedUtc":  "2026-10-02T12:00:00Z",
     "collector":  {
                       "name":  "backup-verification",
                       "version":  "1.0.0"
                   },
-    "runner":  "ComplianceEvidence/1.0.0 PowerShell/5.1",
+    "runner":  "ComplianceEvidence/2.0.0 PowerShell/5.1",
     "result":  "OK",
     "error":  "",
-    "summary":  "5 resource(s): 1 stale (\u003e48 h), 1 without recovery point; 2 failed job(s) in 2026-09",
-    "findings":  4,
+    "summary":  "5 resource(s): 0 stale (\u003e48 h), 0 without recovery point; 2 failed job(s) in 2026-09",
+    "findings":  2,
+    "metrics":  {
+                    "coveragePct":  100,
+                    "failedJobs":  2,
+                    "noBackup":  0,
+                    "resources":  5,
+                    "stale":  0
+                },
+    "verdict":  {
+                    "status":  "Parcial",
+                    "symbol":  "⚠️",
+                    "label":  "Parcial",
+                    "rules":  [
+                                  {
+                                      "rule":  "hallazgos critical \u003c= 0",
+                                      "expected":  0,
+                                      "actual":  0,
+                                      "passed":  true,
+                                      "onFail":  "NoCumple"
+                                  },
+                                  {
+                                      "rule":  "failedJobs \u003c= 0",
+                                      "expected":  0,
+                                      "actual":  2,
+                                      "passed":  false,
+                                      "onFail":  "Parcial"
+                                  }
+                              ],
+                    "evaluatedUtc":  "2026-10-02T12:00:00Z",
+                    "findingsNet":  2,
+                    "findingsExcepted":  0,
+                    "excepted":  [
+
+                                 ]
+                },
+    "validity":  {
+                     "frequency":  "Monthly",
+                     "intervalEnd":  "2026-11-02",
+                     "graceDays":  5,
+                     "validUntil":  "2026-11-07"
+                 },
+    "frameworks":  {
+                       "iso27001":  [
+                                        "A.8.13"
+                                    ],
+                       "soc2":  [
+                                    "A1.2",
+                                    "A1.3"
+                                ],
+                       "nistcsf":  [
+                                       "PR.DS-11"
+                                   ],
+                       "cisaws":  [
+
+                                  ]
+                   },
+    "diff":  {
+                 "previous":  "",
+                 "new":  2,
+                 "resolved":  0,
+                 "persistent":  0,
+                 "worsened":  0,
+                 "note":  "primera evidencia del control"
+             },
+    "chain":  {
+                  "sequence":  5,
+                  "previousManifestSha256":  "8c33464728b391beb6c14636599e6096cdddc10abb8c1de777a4e1bd43a77d9e",
+                  "previousFolder":  "evidence/CTRL-004/2026-10-02"
+              },
     "files":  [
                   {
                       "path":  "backup-failed-jobs.csv",
@@ -25,13 +95,18 @@
                   },
                   {
                       "path":  "backup-last-recovery-points.csv",
-                      "bytes":  448,
-                      "sha256":  "3bd96b2974c88f5be860e9aed46fe164ac1c3daf33c634a96ec0b418489e35f3"
+                      "bytes":  461,
+                      "sha256":  "f8ed30cec3a2bf77e6469f6670a006cb7fbd2747f5b4134611448d0384bb4c04"
+                  },
+                  {
+                      "path":  "findings.json",
+                      "bytes":  972,
+                      "sha256":  "9e13e5c24f747c48f688e33dbc621a23ff55938252c88fe5afc454b2ab0c3c18"
                   },
                   {
                       "path":  "summary.md",
-                      "bytes":  849,
-                      "sha256":  "7630aeefc1da680ad76fbafe5206bbb3d1f9865e475dcec4fd0870794b674b56"
+                      "bytes":  860,
+                      "sha256":  "afb2143e25a12abb6aca0c7e512928dce1d125ab0f06157f419331217c51938b"
                   }
               ]
 }

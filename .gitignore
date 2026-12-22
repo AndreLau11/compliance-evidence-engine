@@ -10,6 +10,7 @@
 /state/
 /index/
 /notifications/
+/custody/
 /logs/
 *.log
 
@@ -27,3 +28,10 @@ Thumbs.db
 # The only generated evidence that IS committed: the demo sample
 !/examples/sample-output/
 !/examples/sample-output/**
+
+# v2: configuracion real de la empresa (el ejemplo si se versiona, lo propio no)
+/config.psd1
+/*.local.psd1
+/exceptions.csv
+/accounts.json
+/tests/forbidden.local.txt

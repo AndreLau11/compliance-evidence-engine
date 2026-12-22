@@ -1,0 +1,7 @@
+login,name,role,tfa_enabled,email
+aliceex,Alice Example,Member,true,
+bobbuilds,Bob Builder,Owner,true,
+davedev,Dave Devops,Member,false,
+erin-e,Erin Engineer,Member,true,
+frankf,Frank Former,Member,true,
+random-contrib,,Member,true,

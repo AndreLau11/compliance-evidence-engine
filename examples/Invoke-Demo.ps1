@@ -1,6 +1,6 @@
-<#
+﻿<#
 .SYNOPSIS
-    Offline demo: runs the engine over six simulated days with a SIMULATED AWS layer (no account needed).
+    Demo sin conexion: corre el motor sobre seis dias simulados con una capa de AWS SIMULADA (no necesita cuenta).
 .DESCRIPTION
     Story (dates are fixed so the output is reproducible):
       2026-10-01  monthly + quarterly + daily controls run; the daily backup check fails (simulated AccessDenied).
@@ -41,7 +41,7 @@ function Show-Table {
 }
 
 # ---------------------------------------------------------------- simulated AWS
-$ctx = @{ Day = [datetime]'2026-10-01'; BreakBackup = $false }
+$ctx = @{ Day = [datetime]'2026-10-01'; BreakBackup = $false; Fixed = $false }
 $jobsJson = @(
     @{ BackupJobId = 'job-0001'; ResourceArn = 'res/db/orders-db'; ResourceType = 'RDS'; State = 'FAILED'; StatusMessage = 'Insufficient permissions on the backup role'; CreationDate = '2026-09-14T03:00:00Z'; BackupVaultName = 'main-vault' }
     @{ BackupJobId = 'job-0002'; ResourceArn = 'res/volume/vol-app-01'; ResourceType = 'EBS'; State = 'FAILED'; StatusMessage = 'Snapshot timed out'; CreationDate = '2026-09-27T03:30:00Z'; BackupVaultName = 'main-vault' }
@@ -53,7 +53,7 @@ $aws = {
     switch ($key) {
         'iam/generate-credential-report' { return ([pscustomobject]@{ State = 'COMPLETE' }) }
         'iam/get-credential-report' {
-            $d = { param([int]$ago) ([datetime]'2026-10-01T00:00:00Z').AddDays(-$ago).ToString('yyyy-MM-ddTHH:mm:ssZ') }
+            $d = { param([int]$ago) ([datetime]'2026-10-01T00:00:00').AddDays(-$ago).ToString('yyyy-MM-ddTHH:mm:ssZ') }
             $rows = @(
                 'user,arn,user_creation_time,password_enabled,password_last_used,password_last_changed,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date'
                 "<root_account>,root,$(& $d 900),not_supported,$(& $d 300),not_supported,false,N/A,N/A,false,N/A,N/A"
@@ -74,8 +74,8 @@ $aws = {
                     [pscustomobject]@{ ResourceArn = 'res/db/orders-db'; ResourceType = 'RDS'; LastBackupTime = (& $h 9) }
                     [pscustomobject]@{ ResourceArn = 'res/volume/vol-app-01'; ResourceType = 'EBS'; LastBackupTime = (& $h 9.5) }
                     [pscustomobject]@{ ResourceArn = 'res/fs/shared-files'; ResourceType = 'EFS'; LastBackupTime = (& $h 22) }
-                    [pscustomobject]@{ ResourceArn = 'res/volume/vol-reports'; ResourceType = 'EBS'; LastBackupTime = (& $h 130) }
-                    [pscustomobject]@{ ResourceArn = 'res/table/audit-log'; ResourceType = 'DynamoDB' }
+                    [pscustomobject]@{ ResourceArn = 'res/volume/vol-reports'; ResourceType = 'EBS'; LastBackupTime = $(if ($ctx.Fixed) { & $h 10 } else { & $h 130 }) }
+                    [pscustomobject]@{ ResourceArn = 'res/table/audit-log'; ResourceType = 'DynamoDB'; LastBackupTime = (& $h 20) }
                 ) })
         }
         'backup/list-backup-jobs' {
@@ -117,57 +117,115 @@ $aws = {
 function Show-Run { param($Results) Show-Table -Rows $Results -Columns @('ControlId', 'Period', 'Result', 'Attempt', 'Error') }
 
 # ---------------------------------------------------------------- day 1
-Say '== 2026-10-01 (Thursday): monthly day 1, quarterly day 1 and the daily check are due =='
+Say '== 2026-10-01 (jueves): tocan el mensual del dia 1, el trimestral del dia 1 y el diario =='
 $ctx.Day = [datetime]'2026-10-01'; $ctx.BreakBackup = $true     # the backup role loses a permission
 Show-Run (Invoke-EvidenceRun -CalendarPath $calendar -Root $root -Date $ctx.Day -AwsInvoker $aws)
 
 # ---------------------------------------------------------------- day 2
 Say ''
-Say '== 2026-10-02: another run holds the lock when the scheduled task starts =='
+Say '== 2026-10-02: otra corrida tiene el candado cuando arranca la tarea programada =='
 $ctx.Day = [datetime]'2026-10-02'; $ctx.BreakBackup = $false    # permission restored
 $lockDir = Join-Path $root 'state'
 New-Item -ItemType Directory -Force -Path $lockDir | Out-Null
 $held = [IO.File]::Open((Join-Path $lockDir 'run.lock'), [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
 try { Show-Run (Invoke-EvidenceRun -CalendarPath $calendar -Root $root -Date $ctx.Day -AwsInvoker $aws) } finally { $held.Dispose() }
-Say '(nothing was lost: both controls are recorded as LOCKED)'
+Say '(no se perdio nada: ambos controles quedan anotados como LOCKED)'
 Say ''
-Say '== 2026-10-02 retry: recovers the failure of the previous day =='
+Say '== 2026-10-02 reintento: recupera la falla del dia anterior =='
 Show-Run (Invoke-EvidenceRetry -CalendarPath $calendar -Root $root -Date $ctx.Day -AwsInvoker $aws -Since ([datetime]'2026-10-01'))
 Say ''
-Say '== 2026-10-02 run again: picks up what was LOCKED =='
+Say '(entre tanto alguien arregla el plan de respaldo de vol-reports)'
+$ctx.Fixed = $true
+Say '== 2026-10-02 corrida de nuevo: recoge lo que quedo LOCKED =='
 Show-Run (Invoke-EvidenceRun -CalendarPath $calendar -Root $root -Date $ctx.Day -AwsInvoker $aws)
 
 # ---------------------------------------------------------------- day 6
 $today = [datetime]'2026-10-06'
 Say ''
-Say '== 2026-10-06 (Tuesday, after a long weekend with the PC off): status =='
+Say '== 2026-10-06 (martes, tras un fin de semana largo con el PC apagado): estado =='
 $status = @(Get-EvidenceStatus -CalendarPath $calendar -Root $root -Date $today -Since ([datetime]'2026-10-01'))
 Show-Table -Rows $status -Columns @('ControlId', 'Status', 'LastResult', 'DaysOverdue', @{ n = 'LastDue'; e = { if ($_.LastDue) { $_.LastDue.ToString('yyyy-MM-dd') } } }, @{ n = 'NextDue'; e = { $_.NextDue.ToString('yyyy-MM-dd') } })
 [void](Get-EvidenceStatus -CalendarPath $calendar -Root $root -Date $today -Since ([datetime]'2026-10-01') -AsMarkdown -OutFile (Join-Path $OutDir 'status.md'))
 
 Say ''
-Say '== notification (File provider; Outlook and SMTP use the same call) =='
+Say '== notificacion (proveedor File; Outlook y SMTP usan la misma llamada) =='
 $n = Send-EvidenceNotification -Status $status -Root $root -Date $today -To 'compliance-team@example.com'
 Say ('Subject: ' + $n.Subject)
 
 Say ''
-Say '== index with SHA-256 =='
+Say '== indice con SHA-256 =='
 $index = @(New-EvidenceIndex -Root $root -Date $today)
-Say ('{0} evidence folders indexed, {1} with valid integrity' -f $index.Count, @($index | Where-Object { $_.integrity -eq 'Valid' }).Count)
+Say ('{0} carpetas de evidencia indexadas, {1} con integridad valida' -f $index.Count, @($index | Where-Object { $_.integrity -eq 'Valid' }).Count)
 
 Say ''
-Say '== integrity check, then a tamper test on a COPY of one evidence folder =='
+Say '== verificacion de integridad y prueba de alteracion sobre una COPIA de una carpeta de evidencia =='
 $check = @(Test-EvidenceIntegrity -Root $root)
-Say ('{0} folders checked: {1} Valid, {2} Tampered' -f $check.Count, @($check | Where-Object Status -eq 'Valid').Count, @($check | Where-Object Status -eq 'Tampered').Count)
+Say ('{0} carpetas verificadas: {1} Valid, {2} Tampered' -f $check.Count, @($check | Where-Object Status -eq 'Valid').Count, @($check | Where-Object Status -eq 'Tampered').Count)
 $src = (@($check | Where-Object { $_.ControlId -eq 'CTRL-001' })[0]).Folder
 $tmp = Join-Path ([IO.Path]::GetTempPath()) ('cee-demo-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
 Copy-Item -LiteralPath $src -Destination $tmp -Recurse
 $victim = @(Get-ChildItem -LiteralPath $tmp -File | Where-Object { $_.Name -like '*.csv' -and $_.Name -notlike 'credential-report*' })[0]
 Add-Content -LiteralPath $victim.FullName -Value 'alice,console-password,never,,"edited after the fact"'
 $t = @(Test-EvidenceIntegrity -Path $tmp)[0]
-Say ('copy of CTRL-001 after editing {0}: {1} -> {2}' -f $victim.Name, $t.Status, ($t.Details -join '; '))
+Say ('copia de CTRL-001 tras editar {0}: {1} -> {2}' -f $victim.Name, $t.Status, ($t.Details -join '; '))
 Remove-Item -LiteralPath $tmp -Recurse -Force   # temp copy created by this demo
 
-Set-Content -LiteralPath (Join-Path $OutDir 'demo-transcript.txt') -Value ($transcript -join "`n") -Encoding ASCII
+# ---------------------------------------------------------------- v2: veredicto, vigencia, marcos, diff, cadena, reporte, paquete
+$exc = Join-Path $repo 'exceptions.example.csv'
 Say ''
-Say 'Done. Evidence, index and status are in the output folder (see data/index/index.md).'
+Say '== veredicto por evidencia (reglas del calendario + excepciones con vencimiento) =='
+Say 'CTRL-001 el 2026-10-01: 4 hallazgos exceptuados con aprobador y vencimiento (los de bob y svc-backup solo hasta el 2026-10-05):'
+Show-Table -Rows @(Get-EvidenceVerdict -CalendarPath $calendar -Root $root -Date ([datetime]'2026-10-01') -ControlId CTRL-001) -Columns @('ControlId', 'Date', 'Label', 'FindingsNet', 'FindingsExcepted', 'StoredStatus')
+Say 'El mismo control re-evaluado el 2026-10-06: las excepciones vencieron y los hallazgos vuelven a contar:'
+Show-Table -Rows @(Get-EvidenceVerdict -CalendarPath $calendar -Root $root -Date $today -ControlId CTRL-001) -Columns @('ControlId', 'Date', 'Label', 'FindingsNet', 'FindingsExcepted', 'StoredStatus', @{ n = 'Failed'; e = { $_.Failed -join '; ' } })
+Say ''
+Say 'Ultimo veredicto de cada control al 2026-10-06:'
+$verdicts = @(Get-EvidenceVerdict -CalendarPath $calendar -Root $root -Date $today -Latest)
+Show-Table -Rows $verdicts -Columns @('ControlId', 'Date', 'Label', 'FindingsNet', 'FindingsExcepted', @{ n = 'Failed'; e = { $_.Failed -join '; ' } })
+Say ''
+Say '== eficacia por control en octubre (clausula 9.1) =='
+Show-Table -Rows @(Get-EvidenceEffectiveness -CalendarPath $calendar -Root $root -Date $today -From ([datetime]'2026-10-01') -To ([datetime]'2026-10-31')) -Columns @('ControlId', 'Evaluated', 'Cumple', 'Parcial', 'NoCumple', 'EffectivenessPct')
+
+Say ''
+Say '== vigencia: evidencia valida hasta (frecuencia + gracia) =='
+Say 'Al 2026-10-06:'
+Show-Table -Rows @(Get-EvidenceValidity -CalendarPath $calendar -Root $root -Date $today) -Columns @('ControlId', 'Frequency', 'LastEvidence', 'ValidUntil', 'DaysLeft', 'Status')
+Say 'Al 2026-11-10, sin nuevas corridas:'
+Show-Table -Rows @(Get-EvidenceValidity -CalendarPath $calendar -Root $root -Date ([datetime]'2026-11-10')) -Columns @('ControlId', 'LastEvidence', 'ValidUntil', 'DaysLeft', 'Status')
+
+Say ''
+Say '== cobertura por marco (ISO 27001, SOC 2, NIST CSF 2.0, CIS AWS v3) =='
+$cov = @(Get-EvidenceFrameworkCoverage -CalendarPath $calendar -Root $root -Date $today)
+Show-Table -Rows $cov -Columns @('Name', 'Total', 'Covered', 'CoveragePct', 'Cumple', 'Parcial', 'NoCumple', 'SinCobertura')
+
+Say ''
+Say '== que cambio desde la corrida anterior (diff) =='
+Show-Table -Rows @(Get-EvidenceDiff -Root $root -All | Where-Object HasPrevious) -Columns @('ControlId', 'Date', 'PreviousDate', 'NewCount', 'ResolvedCount', 'PersistentCount', 'CoverageDeltaPct', 'Identical')
+
+Say ''
+Say '== cadena de custodia: cada manifiesto lleva el SHA-256 del anterior =='
+$chain = Test-EvidenceChain -Root $root -Deep
+Say ('cadena: {0}, {1} eslabones, cabeza {2}' -f $chain.Status, $chain.Links, $chain.Head.Substring(0, 16))
+$tmpRoot = Join-Path ([IO.Path]::GetTempPath()) ('cee-demo-chain-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+Copy-Item -LiteralPath $root -Destination $tmpRoot -Recurse
+$victimManifest = @(Get-ChildItem -LiteralPath (Join-Path $tmpRoot 'evidence/CTRL-001') -Recurse -Filter manifest.json)[0].FullName
+[IO.File]::AppendAllText($victimManifest, ' ')   # un solo espacio basta para romper el eslabon siguiente
+$broken = Test-EvidenceChain -Root $tmpRoot
+Say ('copia con un manifiesto editado: {0} -> {1}' -f $broken.Status, ($broken.Problems | Select-Object -First 1))
+Remove-Item -LiteralPath $tmpRoot -Recurse -Force   # copia temporal creada por esta demo
+
+Say ''
+Say '== reporte y paquete para el auditor =='
+$rep = New-EvidenceReport -CalendarPath $calendar -Root $root -Date $today -Period '2026-10' -OutDir (Join-Path $OutDir 'report')
+Say ('reporte: report/report.md y report/report.html (periodo {0})' -f $rep.Period)
+$pkgTmp = Join-Path ([IO.Path]::GetTempPath()) ('cee-demo-pkg-' + [Guid]::NewGuid().ToString('N').Substring(0, 8))
+$pkg = New-EvidencePackage -CalendarPath $calendar -Root $root -OutDir $pkgTmp -Period '2026-10' -Date $today
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zf = [IO.Compression.ZipFile]::OpenRead($pkg.ZipPath)
+$zipEntries = @($zf.Entries | ForEach-Object { $_.FullName }); $zf.Dispose()
+Say ('paquete: {0} evidencias, {1} archivos en el zip, cadena {2}, SHA-256 del zip {3}...' -f $pkg.Evidence, $zipEntries.Count, $pkg.Chain, $pkg.Sha256.Substring(0, 16))
+Say ('  incluye: ' + ((@('report.html', 'verdicts.csv', 'framework-coverage.csv', 'chain.csv', 'LEEME-auditor.md', 'package-manifest.json') | Where-Object { $zipEntries -contains $_ }) -join ', '))
+Remove-Item -LiteralPath $pkgTmp -Recurse -Force   # carpeta temporal creada por esta demo
+Set-Content -LiteralPath (Join-Path $OutDir 'demo-transcript.txt') -Value ($transcript -join "`n") -Encoding UTF8
+Say ''
+Say 'Listo. La evidencia, el indice, el estado y el reporte estan en la carpeta de salida (ver data/index/index.md y report/report.md).'

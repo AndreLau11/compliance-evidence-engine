@@ -1,4 +1,4 @@
-== 2026-10-01 (Thursday): monthly day 1, quarterly day 1 and the daily check are due ==
+﻿== 2026-10-01 (jueves): tocan el mensual del dia 1, el trimestral del dia 1 y el diario ==
 
 ControlId Period     Result Attempt Error
 --------- ------     ------ ------- -----
@@ -6,28 +6,29 @@ CTRL-001  2026-10    OK           1
 CTRL-003  2026-Q4    OK           1
 CTRL-004  2026-10-01 FAILED       1 An error occurred (AccessDeniedException) when calling the ListProtectedResources operation: User is not authorized
 
-== 2026-10-02: another run holds the lock when the scheduled task starts ==
+== 2026-10-02: otra corrida tiene el candado cuando arranca la tarea programada ==
 
 ControlId Period     Result Attempt Error
 --------- ------     ------ ------- -----
 CTRL-002  2026-10    LOCKED       0 Another run was in progress.
 CTRL-004  2026-10-02 LOCKED       0 Another run was in progress.
-(nothing was lost: both controls are recorded as LOCKED)
+(no se perdio nada: ambos controles quedan anotados como LOCKED)
 
-== 2026-10-02 retry: recovers the failure of the previous day ==
+== 2026-10-02 reintento: recupera la falla del dia anterior ==
 
 ControlId Period     Result Attempt Error
 --------- ------     ------ ------- -----
 CTRL-004  2026-10-01 OK           2
 
-== 2026-10-02 run again: picks up what was LOCKED ==
+(entre tanto alguien arregla el plan de respaldo de vol-reports)
+== 2026-10-02 corrida de nuevo: recoge lo que quedo LOCKED ==
 
 ControlId Period     Result Attempt Error
 --------- ------     ------ ------- -----
 CTRL-002  2026-10    OK           1
 CTRL-004  2026-10-02 OK           1
 
-== 2026-10-06 (Tuesday, after a long weekend with the PC off): status ==
+== 2026-10-06 (martes, tras un fin de semana largo con el PC apagado): estado ==
 
 ControlId Status     LastResult DaysOverdue LastDue    NextDue
 --------- ------     ---------- ----------- -------    -------
@@ -38,12 +39,88 @@ CTRL-004  DueToday                        0 2026-10-06 2026-10-07
 CTRL-005  Overdue                         1 2026-10-05 2026-10-12
 CTRL-006  NotStarted                      0            2026-12-01
 
-== notification (File provider; Outlook and SMTP use the same call) ==
+== notificacion (proveedor File; Outlook y SMTP usan la misma llamada) ==
 Subject: [Evidence] 2026-10-06: 1 overdue, 1 due today, 1 upcoming
 
-== index with SHA-256 ==
-6 evidence folders indexed, 6 with valid integrity
+== indice con SHA-256 ==
+6 carpetas de evidencia indexadas, 6 con integridad valida
 
-== integrity check, then a tamper test on a COPY of one evidence folder ==
-6 folders checked: 6 Valid, 0 Tampered
-copy of CTRL-001 after editing iam-unused-credentials.csv: Tampered -> MODIFIED iam-unused-credentials.csv
+== verificacion de integridad y prueba de alteracion sobre una COPIA de una carpeta de evidencia ==
+6 carpetas verificadas: 6 Valid, 0 Tampered
+copia de CTRL-001 tras editar iam-unused-credentials.csv: Tampered -> MODIFIED iam-unused-credentials.csv
+
+== veredicto por evidencia (reglas del calendario + excepciones con vencimiento) ==
+CTRL-001 el 2026-10-01: 4 hallazgos exceptuados con aprobador y vencimiento (los de bob y svc-backup solo hasta el 2026-10-05):
+
+ControlId Date       Label  FindingsNet FindingsExcepted StoredStatus
+--------- ----       -----  ----------- ---------------- ------------
+CTRL-001  2026-10-01 Cumple           0                4 Cumple
+El mismo control re-evaluado el 2026-10-06: las excepciones vencieron y los hallazgos vuelven a contar:
+
+ControlId Date       Label     FindingsNet FindingsExcepted StoredStatus Failed
+--------- ----       -----     ----------- ---------------- ------------ ------
+CTRL-001  2026-10-01 No cumple           2                2 Cumple       hallazgos critical/high <= 0; hallazgos <= 0
+
+Ultimo veredicto de cada control al 2026-10-06:
+
+ControlId Date       Label     FindingsNet FindingsExcepted Failed
+--------- ----       -----     ----------- ---------------- ------
+CTRL-001  2026-10-01 No cumple           2                2 hallazgos critical/high <= 0; hallazgos <= 0
+CTRL-002  2026-10-02 Parcial             2                0 failedJobs <= 0
+CTRL-003  2026-10-01 No cumple           2                0 cobertura >= 90%; hallazgos <= 0
+CTRL-004  2026-10-02 Cumple              0                0
+
+== eficacia por control en octubre (clausula 9.1) ==
+
+ControlId Evaluated Cumple Parcial NoCumple EffectivenessPct
+--------- --------- ------ ------- -------- ----------------
+CTRL-001          1      0       0        1                0
+CTRL-002          1      0       1        0                0
+CTRL-003          1      0       0        1                0
+CTRL-004          3      1       1        1             33.3
+
+== vigencia: evidencia valida hasta (frecuencia + gracia) ==
+Al 2026-10-06:
+
+ControlId Frequency LastEvidence ValidUntil DaysLeft Status
+--------- --------- ------------ ---------- -------- ------
+CTRL-001  Monthly   2026-10-01   2026-11-06       31 Vigente
+CTRL-002  Monthly   2026-10-02   2026-11-07       32 Vigente
+CTRL-003  Quarterly 2026-10-01   2027-01-11       97 Vigente
+CTRL-004  Daily     2026-10-02   2026-10-04       -2 VENCIDA
+CTRL-005  Weekly                                     SinEvidencia
+CTRL-006  Annual                                     SinEvidencia
+Al 2026-11-10, sin nuevas corridas:
+
+ControlId LastEvidence ValidUntil DaysLeft Status
+--------- ------------ ---------- -------- ------
+CTRL-001  2026-10-01   2026-11-06       -4 VENCIDA
+CTRL-002  2026-10-02   2026-11-07       -3 VENCIDA
+CTRL-003  2026-10-01   2027-01-11       62 Vigente
+CTRL-004  2026-10-02   2026-10-04      -37 VENCIDA
+CTRL-005                                   SinEvidencia
+CTRL-006                                   SinEvidencia
+
+== cobertura por marco (ISO 27001, SOC 2, NIST CSF 2.0, CIS AWS v3) ==
+
+Name                   Total Covered CoveragePct Cumple Parcial NoCumple SinCobertura
+----                   ----- ------- ----------- ------ ------- -------- ------------
+ISO 27001:2022 Anexo A     9       6        66.7      0       0        5            3
+SOC 2 (TSC)                7       5        71.4      0       0        3            2
+NIST CSF 2.0               5       3          60      0       0        2            2
+CIS AWS Foundations v3     6       1        16.7      0       0        1            5
+
+== que cambio desde la corrida anterior (diff) ==
+
+ControlId Date       PreviousDate NewCount ResolvedCount PersistentCount CoverageDeltaPct Identical
+--------- ----       ------------ -------- ------------- --------------- ---------------- ---------
+CTRL-004  2026-10-02 2026-10-02          0             1               0               20     False
+
+== cadena de custodia: cada manifiesto lleva el SHA-256 del anterior ==
+cadena: Valid, 6 eslabones, cabeza 9bb433e737bdff94
+copia con un manifiesto editado: Broken -> BROKEN: el manifiesto anterior (secuencia 1) cambió: el hash no coincide [CTRL-003/2026-10-01]
+
+== reporte y paquete para el auditor ==
+reporte: report/report.md y report/report.html (periodo 2026-10)
+paquete: 6 evidencias, 32 archivos en el zip, cadena Valid, SHA-256 del zip 2cb86d4c4882c05c...
+  incluye: report.html, verdicts.csv, framework-coverage.csv, chain.csv, LEEME-auditor.md, package-manifest.json

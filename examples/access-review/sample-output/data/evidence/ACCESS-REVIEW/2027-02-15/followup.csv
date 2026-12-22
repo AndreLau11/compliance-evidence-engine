@@ -1,0 +1,7 @@
+"PreviousId","Severity","Rule","System","Subjects","Status","Detail","Related"
+"Q4-001","Critical","TERMINATED_ACTIVE","directory","frank.former@example.com; ivan.ex@example.com","Persists","Still present: frank.former@example.com. No longer present: ivan.ex@example.com.","Q1-003"
+"Q4-002","Critical","ROOT_NO_MFA","cloud","staging","Corrected (verified 2027-02-15)","No longer present: staging; the rule fires for other cases (Q1-001).","Q1-001"
+"Q4-003","High","NO_MFA","code","davedev; octo-fan","Persists","Still present: davedev. No longer present: octo-fan.","Q1-008"
+"Q4-004","Medium","NOT_IN_REGISTRY","tickets","heidi.hansen@example.com","Persists","Still present: heidi.hansen@example.com.","Q1-016"
+"Q4-005","Low","LEGACY_DOMAIN","directory","judy.old@example.net","Corrected (verified 2027-02-15)","No longer present: judy.old@example.net; the rule fires for other cases (Q1-023).","Q1-023"
+"Q4-006","Limitation","NO_EVIDENCE","edge","edge","Corrected (verified 2027-02-15)","The rule no longer detects the case with this cycle's data.",""

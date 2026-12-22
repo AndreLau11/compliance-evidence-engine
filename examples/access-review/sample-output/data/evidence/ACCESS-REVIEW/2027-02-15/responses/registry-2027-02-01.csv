@@ -1,0 +1,8 @@
+person,status,access
+Alice Example,active,"Directory: Admin; Edge: Super admin; Tickets: Org admin; Code: Member; Cloud: Admin"
+Bob Builder,active,"Directory: User; Tickets: User; Code: Owner"
+Carol Compliance,active,"Directory: User; Tickets: User"
+Dave Devops,active,"Directory: User; Code: Member; Cloud: DevOps"
+Erin Engineer,active,"Directory: User; Tickets: User; Code: Member; Cloud: Developer"
+Frank Former,terminated,"Directory: User; Tickets: User; Code: Member"
+Grace Gamma,active,"Directory: User"

@@ -1,26 +1,43 @@
-function Get-EvidenceCalendar {
+﻿function Get-EvidenceCalendar {
     <#
     .SYNOPSIS
-        Reads and validates a controls calendar (JSON).
+        Lee y valida el calendario de controles (JSON) y, si existe, la configuración de la organización (config.psd1).
     .DESCRIPTION
-        Returns an object with Settings and Controls. Every control is normalised: canonical Frequency
-        (Daily|Weekly|Monthly|Quarterly|Annual), numeric Day/Month, Parameters as a hashtable.
-        Day: weekly 1..7 (Monday..Sunday) or a day name; monthly/quarterly/annual 1..31 or "last".
-        Month: quarterly = month within the quarter (1..3); annual = 1..12.
+        Devuelve un objeto con Settings y Controls. Cada control se normaliza: Frequency canónica
+        (Daily|Weekly|Monthly|Quarterly|Annual), Day/Month numéricos, Parameters como hashtable,
+        Verdict (reglas validadas), Validity, Frameworks y, si usa "accounts", se expande a un control por cuenta
+        (id "<CTRL>.<cuenta>", BaseId "<CTRL>", AccountId).
+        Day: semanal 1..7 (lunes..domingo) o nombre; mensual/trimestral/anual 1..31 o "last".
+        Month: trimestral = mes dentro del trimestre (1..3); anual = 1..12.
+        Configuración propia de la organización (cuentas, rol, rutas, TSA, S3): archivo config.psd1 junto al
+        calendario (o settings.configFile). Sus claves pisan las de "settings" del JSON. No se versiona.
     .EXAMPLE
         Get-EvidenceCalendar -Path .\controls.example.json
     #>
     [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$Path)
+    param(
+        [Parameter(Mandatory)][string]$Path,
+        # Para Sync-EvidenceAccount: leer el calendario sin expandir accounts = 'all' (el archivo de cuentas aun no existe).
+        [switch]$NoAccountExpansion
+    )
 
     $full = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
     if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { throw "Calendar not found: $Path" }
+    $baseDir = Split-Path -Parent $full
     $json = Read-CeeJson -Path $full
     if (-not $json.PSObject.Properties['controls']) { throw "The calendar has no 'controls' array." }
 
     $settings = @{}
     if ($json.PSObject.Properties['settings'] -and $json.settings) { $settings = ConvertTo-CeeHashtable $json.settings }
+    # config.psd1: lo propio de la organización, fuera del repositorio
+    $cfgFile = Join-Path $baseDir 'config.psd1'
+    if ($settings.ContainsKey('configFile') -and $settings['configFile']) { $cfgFile = Join-Path $baseDir ([string]$settings['configFile']) }
+    if (Test-Path -LiteralPath $cfgFile -PathType Leaf) {
+        $cfg = Import-PowerShellDataFile -LiteralPath $cfgFile
+        foreach ($k in $cfg.Keys) { $settings[[string]$k] = $cfg[$k] }
+    }
 
+    $accountList = $null   # se carga solo si algún control usa accounts: "all"
     $controls = New-Object System.Collections.ArrayList
     $seen = @{}
     foreach ($c in @($json.controls)) {
@@ -56,25 +73,63 @@ function Get-EvidenceCalendar {
         $framework = ''; if ($c.PSObject.Properties['framework']) { $framework = [string]$c.framework }
         $owner = ''; if ($c.PSObject.Properties['owner']) { $owner = [string]$c.owner }
         $desc = ''; if ($c.PSObject.Properties['description']) { $desc = [string]$c.description }
+        $rules = @()
+        if ($c.PSObject.Properties['verdict'] -and $c.verdict) { $rules = @(ConvertTo-CeeVerdictRules -Verdict $c.verdict -ControlId $id) }
+        $validity = @{}
+        if ($c.PSObject.Properties['validity'] -and $c.validity) { $validity = ConvertTo-CeeHashtable $c.validity }
+        $frameworks = @{}
+        if ($c.PSObject.Properties['frameworks'] -and $c.frameworks) { $frameworks = ConvertTo-CeeHashtable $c.frameworks }
 
-        [void]$controls.Add([pscustomobject]@{
-                PSTypeName  = 'ComplianceEvidence.Control'
-                Id          = $id
-                Name        = [string]$c.name
-                Framework   = $framework
-                Description = $desc
-                Frequency   = $freq
-                Day         = $day
-                Month       = $month
-                Collector   = [string]$c.collector
-                Parameters  = $params
-                Owner       = $owner
-                Enabled     = $enabled
-            })
+        # Cuentas: un control por cuenta (el resto del motor no necesita saber que hay varias cuentas)
+        $targets = @($null)
+        if ($c.PSObject.Properties['accounts'] -and $null -ne $c.accounts) {
+            if ([string]$c.accounts -eq 'all' -and $NoAccountExpansion) { $targets = @($null) }
+            elseif ([string]$c.accounts -eq 'all') {
+                if ($null -eq $accountList) { $accountList = @(Get-CeeAccountList -Settings $settings -BaseDir $baseDir) }
+                $targets = @($accountList)
+                if ($targets.Count -eq 0) { throw "Control ${id}: accounts = 'all' pero no hay cuentas (revise settings.accountsFile o ejecute Sync-EvidenceAccount)." }
+            } else {
+                $targets = @(@($c.accounts) | ForEach-Object {
+                        if ($_ -is [string] -or $_ -is [long] -or $_ -is [int]) { @{ id = [string]$_; name = '' } } else { @{ id = [string]$_.id; name = [string]$_.name } }
+                    })
+            }
+            foreach ($t in $targets) { if ($t -and $t.id -notmatch '^\d{12}$') { throw "Control ${id}: id de cuenta inválido '$($t.id)' (12 dígitos)." } }
+        }
+        foreach ($t in $targets) {
+            $cid = $id; $cname = [string]$c.name; $acct = ''; $acctName = ''
+            $p = $params
+            if ($t) {
+                $acct = $t.id; $acctName = $t.name
+                $cid = '{0}.{1}' -f $id, $acct
+                if ($acctName) { $cname = '{0} [{1}]' -f $cname, $acctName } else { $cname = '{0} [{1}]' -f $cname, $acct }
+                $p = @{}; foreach ($k in $params.Keys) { $p[$k] = $params[$k] }
+                $p['accountId'] = $acct
+            }
+            [void]$controls.Add([pscustomobject]@{
+                    PSTypeName  = 'ComplianceEvidence.Control'
+                    Id          = $cid
+                    BaseId      = $id
+                    AccountId   = $acct
+                    Name        = $cname
+                    Framework   = $framework
+                    Frameworks  = $frameworks
+                    Description = $desc
+                    Frequency   = $freq
+                    Day         = $day
+                    Month       = $month
+                    Collector   = [string]$c.collector
+                    Parameters  = $p
+                    Owner       = $owner
+                    Enabled     = $enabled
+                    Verdict     = $rules
+                    Validity    = $validity
+                })
+        }
     }
     return [pscustomobject]@{
         PSTypeName = 'ComplianceEvidence.Calendar'
         Path       = $full
+        BaseDir    = $baseDir
         Settings   = $settings
         Controls   = @($controls.ToArray())
     }

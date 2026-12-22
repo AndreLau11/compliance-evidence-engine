@@ -1,22 +1,81 @@
 {
     "schemaVersion":  1,
     "controlId":  "CTRL-004",
-    "controlName":  "Backups: freshness of the latest recovery points",
+    "controlName":  "Respaldos: frescura de los últimos puntos de recuperación",
+    "baseControlId":  "CTRL-004",
+    "accountId":  "",
     "framework":  "ISO 27001:2022 A.8.13",
-    "owner":  "Infrastructure team",
+    "owner":  "Equipo de Infraestructura",
     "period":  "2026-10-01",
     "runDate":  "2026-10-01",
-    "startedUtc":  "2026-12-21T19:01:54Z",
-    "finishedUtc":  "2026-12-21T19:01:54Z",
+    "startedUtc":  "2026-10-01T12:00:00Z",
+    "finishedUtc":  "2026-10-01T12:00:00Z",
     "collector":  {
                       "name":  "backup-verification",
                       "version":  "1.0.0"
                   },
-    "runner":  "ComplianceEvidence/1.0.0 PowerShell/5.1",
+    "runner":  "ComplianceEvidence/2.0.0 PowerShell/5.1",
     "result":  "FAILED",
     "error":  "An error occurred (AccessDeniedException) when calling the ListProtectedResources operation: User is not authorized",
     "summary":  "",
     "findings":  null,
+    "metrics":  {
+
+                },
+    "verdict":  {
+                    "status":  "NoCumple",
+                    "symbol":  "❌",
+                    "label":  "No cumple",
+                    "rules":  [
+                                  {
+                                      "rule":  "la recolección terminó OK",
+                                      "expected":  "OK",
+                                      "actual":  "FAILED",
+                                      "passed":  false,
+                                      "onFail":  "NoCumple"
+                                  }
+                              ],
+                    "evaluatedUtc":  "2026-10-01T12:00:00Z",
+                    "findingsNet":  0,
+                    "findingsExcepted":  0,
+                    "excepted":  [
+
+                                 ]
+                },
+    "validity":  {
+                     "frequency":  "Daily",
+                     "intervalEnd":  "2026-10-02",
+                     "graceDays":  1,
+                     "validUntil":  "2026-10-03"
+                 },
+    "frameworks":  {
+                       "iso27001":  [
+                                        "A.8.13"
+                                    ],
+                       "soc2":  [
+                                    "A1.2",
+                                    "A1.3"
+                                ],
+                       "nistcsf":  [
+                                       "PR.DS-11"
+                                   ],
+                       "cisaws":  [
+
+                                  ]
+                   },
+    "diff":  {
+                 "previous":  "",
+                 "new":  0,
+                 "resolved":  0,
+                 "persistent":  0,
+                 "worsened":  0,
+                 "note":  "primera evidencia del control"
+             },
+    "chain":  {
+                  "sequence":  3,
+                  "previousManifestSha256":  "9db138caa54d3f401a4fb120ff3ad60712e81c520106d544e3a98b7e19bbe69d",
+                  "previousFolder":  "evidence/CTRL-003/2026-10-01"
+              },
     "files":  [
 
               ]

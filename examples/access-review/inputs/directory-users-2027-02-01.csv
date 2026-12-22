@@ -1,0 +1,10 @@
+upn,display_name,mfa_status,blocked,admin_role,last_sign_in,type,owner
+alice.example@example.com,Alice Example,enabled,false,Global administrator,2027-02-01,user,
+bob.builder@example.com,Bob Builder,enabled,false,,2027-01-29,user,
+carol.compliance@example.com,Carol Compliance,disabled,false,,2027-01-27,user,
+dave.devops@example.com,Dave Devops,enabled,false,,2027-02-01,user,
+erin.engineer@example.com,Erin Engineer,enabled,false,,2026-09-01,user,
+frank.former@example.com,Frank Former,enabled,false,,2026-12-10,user,
+grace.gamma@example.net,Grace Gamma,enabled,false,,2027-01-20,user,
+mallory.unknown@example.com,Mallory Unknown,enabled,false,,2027-01-15,user,
+svc-mailer@example.com,Mailer service,enabled,false,,2027-02-01,service,

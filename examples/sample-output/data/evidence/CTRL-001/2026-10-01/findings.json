@@ -1,0 +1,38 @@
+{
+    "schemaVersion":  1,
+    "items":  [
+                  {
+                      "key":  "bob|console-password-unused",
+                      "resource":  "bob",
+                      "finding":  "console-password-unused",
+                      "severity":  "high",
+                      "detail":  "unused for 210 days"
+                  },
+                  {
+                      "key":  "ci-deployer|access-key-1-unused",
+                      "resource":  "ci-deployer",
+                      "finding":  "access-key-1-unused",
+                      "severity":  "high",
+                      "detail":  "never used (200 days since creation/rotation)"
+                  },
+                  {
+                      "key":  "contractor-erin|console-password-unused",
+                      "resource":  "contractor-erin",
+                      "finding":  "console-password-unused",
+                      "severity":  "medium",
+                      "detail":  "unused for 95 days"
+                  },
+                  {
+                      "key":  "svc-backup|access-key-1-unused",
+                      "resource":  "svc-backup",
+                      "finding":  "access-key-1-unused",
+                      "severity":  "medium",
+                      "detail":  "unused for 150 days"
+                  }
+              ],
+    "metrics":  {
+                    "coveragePct":  33.3,
+                    "usersAffected":  4,
+                    "usersReviewed":  6
+                }
+}

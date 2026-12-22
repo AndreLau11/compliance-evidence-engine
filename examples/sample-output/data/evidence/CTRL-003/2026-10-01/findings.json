@@ -1,0 +1,22 @@
+{
+    "schemaVersion":  1,
+    "items":  [
+                  {
+                      "key":  "us-east-1/ops-2023|key-orphan-candidate",
+                      "resource":  "us-east-1/ops-2023",
+                      "finding":  "key-orphan-candidate",
+                      "severity":  "low",
+                      "detail":  "1318"
+                  },
+                  {
+                      "key":  "us-east-1/web-legacy|key-needs-rotation",
+                      "resource":  "us-east-1/web-legacy",
+                      "finding":  "key-needs-rotation",
+                      "severity":  "medium",
+                      "detail":  "840"
+                  }
+              ],
+    "metrics":  {
+                    "4":  50
+                }
+}

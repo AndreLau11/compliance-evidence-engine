@@ -1,0 +1,3 @@
+account,profile,date,AccountMFAEnabled,AccountAccessKeysPresent
+prod,example-readonly,2027-02-01,0,1
+staging,example-readonly,2027-02-01,1,0

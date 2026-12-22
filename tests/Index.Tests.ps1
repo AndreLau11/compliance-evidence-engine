@@ -30,7 +30,7 @@ Describe 'New-EvidenceIndex' {
         $a.result | Should -Be 'OK'
         $a.integrity | Should -Be 'Valid'
         $a.manifestSha256.Length | Should -Be 64
-        @($a.files).Count | Should -Be 2
+        @($a.files).Count | Should -Be 3
         ($script:Entries | Where-Object controlId -eq 'CTRL-F').result | Should -Be 'FAILED'
     }
 

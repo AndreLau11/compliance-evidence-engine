@@ -1,4 +1,4 @@
-function Invoke-EvidenceRun {
+﻿function Invoke-EvidenceRun {
     <#
     .SYNOPSIS
         Runs the controls that are due today (or one specific control) and seals the evidence.
@@ -13,6 +13,9 @@ function Invoke-EvidenceRun {
         Run these controls even if they are not due today (manual run).
     .PARAMETER Frequency
         Only consider controls of these frequencies (used by the scheduled tasks).
+    .PARAMETER DryRun
+        No corre nada: muestra quÃ© correrÃ­a (recolector, permisos, reglas del veredicto, marcos, cuentas, vigencia) y los problemas
+        del bloque de config. Ãšselo al agregar una evidencia nueva. No llama a AWS ni escribe en disco.
     .PARAMETER AwsInvoker
         Scriptblock that replaces the AWS call layer (tests and demos). See collectors/README.md.
     .OUTPUTS
@@ -28,7 +31,8 @@ function Invoke-EvidenceRun {
         [string]$CollectorsPath,
         [scriptblock]$AwsInvoker,
         [int]$LockWaitSeconds = 0,
-        [switch]$Force
+        [switch]$Force,
+        [switch]$DryRun
     )
     $cal = Get-EvidenceCalendar -Path $CalendarPath
     $paths = Get-CeePaths -Root $Root
@@ -55,6 +59,7 @@ function Invoke-EvidenceRun {
     if ($freqs.Count -gt 0) { $selected = @($selected | Where-Object { $freqs -contains $_.Frequency }) }
 
     $items = @($selected | ForEach-Object { @{ Control = $_; Period = (Get-CeePeriodKey -Control $_ -Occurrence $Date) } })
-    $r = Invoke-CeeBatch -Items $items -Paths $paths -Date $Date -CollectorsPath $CollectorsPath -AwsInvoker $AwsInvoker -LockWaitSeconds $LockWaitSeconds -Force:$Force -Mode 'run'
+    if ($DryRun) { return @(Get-CeeDryRunPlan -Items $items -Calendar $cal -CollectorsPath $CollectorsPath -Date $Date) }
+    $r = Invoke-CeeBatch -Items $items -Paths $paths -Date $Date -CollectorsPath $CollectorsPath -AwsInvoker $AwsInvoker -LockWaitSeconds $LockWaitSeconds -Force:$Force -Mode 'run' -Context @{ Settings = $cal.Settings; BaseDir = $cal.BaseDir }
     return @($r)
 }

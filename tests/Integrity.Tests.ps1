@@ -27,7 +27,7 @@ Describe 'Test-EvidenceIntegrity' {
         $r = @(Test-EvidenceIntegrity -Root $root)
         $r.Count | Should -Be 1
         $r[0].Status | Should -Be 'Valid'
-        $r[0].FilesChecked | Should -Be 2
+        $r[0].FilesChecked | Should -Be 3
         $r[0].ControlId | Should -Be 'CTRL-A'
     }
 

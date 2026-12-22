@@ -1,0 +1,77 @@
+== calendar 2027 (first Monday of Feb/May/Aug/Nov, due 10 business days later) ==
+
+Period  Start          Due
+------  -----          ---
+2027-Q1 2027-02-01 Mon 2027-02-15 Mon
+2027-Q2 2027-05-03 Mon 2027-05-17 Mon
+2027-Q3 2027-08-02 Mon 2027-08-16 Mon
+2027-Q4 2027-11-01 Mon 2027-11-15 Mon
+
+== 2027-02-01 start: requests to the owners (Eml provider: nothing is sent) ==
+
+OwnerId Systems         Status  Due
+------- -------         ------  ---
+alice   directory, edge Created 2027-02-15
+bob     tickets, code   Created 2027-02-15
+carol   registry        Created 2027-02-15
+dave    cloud           Created 2027-02-15
+sealed: 10 file(s), manifest SHA-256 31c9f467adff3c8e61c1b02bc375cf1caa8a42f1cc3283fd5a68f399cea74179
+
+== 2027-02-15 close: archive, cross-check against the registry, follow-up, seal ==
+2027-Q1: 24 finding(s) (5 critical, 6 high), 0 limitation(s)
+
+
+System    Verdict       Detail                                 File
+------    -------       ------                                 ----
+registry  REFERENCE     7 person(s) in registry-2027-02-01.csv registry-2027-02-01.csv
+directory NON-COMPLIANT 1 critical, 1 high, 2 medium, 2 low    directory-users-2027-02-01.csv
+edge      NON-COMPLIANT 0 critical, 1 high, 1 medium, 0 low    edge-members-2027-02-01.csv
+tickets   NON-COMPLIANT 1 critical, 0 high, 3 medium, 1 low    tickets-users-2027-02-01.csv
+code      NON-COMPLIANT 1 critical, 1 high, 1 medium, 0 low    code-members-2027-02-01.csv
+cloud     NON-COMPLIANT 2 critical, 3 high, 3 medium, 0 low    cloud-access-2027-02-01.csv
+
+
+Id     Severity Rule                        System    Subjects
+--     -------- ----                        ------    --------
+Q1-001 Critical ROOT_NO_MFA                 cloud     prod
+Q1-002 Critical ROOT_ACCESS_KEY             cloud     prod
+Q1-003 Critical TERMINATED_ACTIVE           directory frank.former@example.com
+Q1-004 Critical TERMINATED_ACTIVE           tickets   frank.former@example.com
+Q1-005 Critical TERMINATED_ACTIVE           code      frankf
+Q1-006 High     NO_MFA                      directory carol.compliance@example.com
+Q1-007 High     NO_MFA                      edge      bob.builder@example.com
+Q1-008 High     NO_MFA                      code      davedev
+Q1-009 High     NO_MFA                      cloud     iam:prod:old-contractor
+Q1-010 High     ADMIN_DIRECT_NOT_REGISTERED cloud     dave devops
+Q1-011 High     PRIVILEGED_SERVICE_NO_OWNER cloud     iam:prod:legacy-deploy
+Q1-012 Medium   NOT_IN_REGISTRY             directory mallory.unknown@example.com
+Q1-013 Medium   SERVICE_NO_OWNER            directory svc-mailer@example.com
+Q1-014 Medium   ACCESS_NOT_REGISTERED       edge      bob.builder@example.com
+Q1-015 Medium   ADMIN_NOT_REGISTERED        tickets   bob.builder@example.com
+Q1-016 Medium   NOT_IN_REGISTRY             tickets   heidi.hansen@example.com
+Q1-017 Medium   ADMIN_UNUSED                tickets   heidi.hansen@example.com
+Q1-018 Medium   NOT_IN_REGISTRY             code      random-contrib
+Q1-019 Medium   ACCESS_NOT_REGISTERED       cloud     bob builder
+Q1-020 Medium   SERVICE_UNUSED              cloud     iam:prod:legacy-deploy
+Q1-021 Medium   SERVICE_NO_OWNER            cloud     iam:prod:old-contractor
+Q1-022 Low      UNUSED_STALE                directory erin.engineer@example.com
+Q1-023 Low      LEGACY_DOMAIN               directory grace.gamma@example.net
+Q1-024 Low      UNUSED_STALE                tickets   erin.engineer@example.com
+
+Follow-up of the previous cycle:
+
+PreviousId Rule              System    Status
+---------- ----              ------    ------
+Q4-001     TERMINATED_ACTIVE directory Persists
+Q4-002     ROOT_NO_MFA       cloud     Corrected (verified 2027-02-15)
+Q4-003     NO_MFA            code      Persists
+Q4-004     NOT_IN_REGISTRY   tickets   Persists
+Q4-005     LEGACY_DOMAIN     directory Corrected (verified 2027-02-15)
+Q4-006     NO_EVIDENCE       edge      Corrected (verified 2027-02-15)
+
+sealed: 12 file(s), manifest SHA-256 39152c4c9e96d2d8865c4d9572f10c2b6fee25c15b34006a50a11ef64f6761a4
+
+== integrity check, then a tamper test on a COPY of the close folder ==
+2 folders checked: 2 Valid, 0 Tampered
+copy of the close folder after editing findings.csv: Tampered -> MODIFIED findings.csv
+index written to data/index (index.md, index.html, index.json)

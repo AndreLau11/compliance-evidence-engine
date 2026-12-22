@@ -1,0 +1,7 @@
+email,name,user_status,org_role,last_seen_tickets,groups
+alice.example@example.com,Alice Example,active,Org admin,2027-02-01,admins
+bob.builder@example.com,Bob Builder,active,Org admin,2027-01-30,developers
+carol.compliance@example.com,Carol Compliance,active,,2027-01-12,auditors
+erin.engineer@example.com,Erin Engineer,active,,2026-10-02,developers
+frank.former@example.com,Frank Former,active,,2026-12-18,developers
+heidi.hansen@example.com,Heidi Hansen,active,Org admin,2026-08-01,admins

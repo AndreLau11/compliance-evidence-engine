@@ -1,0 +1,97 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  EvidenceReader - rol de SOLO LECTURA que usa compliance-evidence-engine para recolectar evidencias.
+  Pensado para desplegarse como StackSet (SERVICE_MANAGED) en todas las cuentas de la organizacion.
+  La policy es la lista exacta de acciones que usan los recolectores (ver tests/Deploy.Tests.ps1: si un
+  recolector agrega un permiso y este archivo no, la prueba falla).
+
+Parameters:
+  CentralAccountId:
+    Type: String
+    AllowedPattern: '^[0-9]{12}$'
+    Description: Cuenta central desde la que corre el motor (la que hace el assume-role). Ej. 111111111111.
+  ExternalId:
+    Type: String
+    MinLength: 16
+    MaxLength: 128
+    AllowedPattern: '^[A-Za-z0-9+=,.@:/_-]+$'
+    Description: >-
+      ExternalId obligatorio en la confianza (evita el problema del "confused deputy").
+      Genere uno largo y aleatorio y guardelo en una variable de entorno del runner, no en el repositorio.
+  RoleName:
+    Type: String
+    Default: EvidenceReader
+    Description: Nombre del rol (el mismo en todas las cuentas; el motor lo arma como arn:aws:iam::<cuenta>:role/<nombre>).
+  TrustedPrincipalArn:
+    Type: String
+    Default: ''
+    Description: >-
+      Opcional. ARN de un rol/usuario concreto de la cuenta central (mas estricto que confiar en toda la cuenta).
+      Si se deja vacio se confia en la cuenta central completa, siempre con ExternalId.
+  MaxSessionDuration:
+    Type: Number
+    Default: 3600
+    MinValue: 3600
+    MaxValue: 43200
+
+Conditions:
+  HasTrustedPrincipal: !Not [!Equals [!Ref TrustedPrincipalArn, '']]
+
+Resources:
+  EvidenceReaderRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Ref RoleName
+      Description: Solo lectura para recolectar evidencias de cumplimiento (compliance-evidence-engine).
+      MaxSessionDuration: !Ref MaxSessionDuration
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !If
+                - HasTrustedPrincipal
+                - !Ref TrustedPrincipalArn
+                - !Sub 'arn:${AWS::Partition}:iam::${CentralAccountId}:root'
+            Action: 'sts:AssumeRole'
+            Condition:
+              StringEquals:
+                'sts:ExternalId': !Ref ExternalId
+      Policies:
+        - PolicyName: EvidenceReaderReadOnly
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # Lista EXACTA de acciones de los recolectores (solo describe/list/get/generate-credential-report).
+              # No hay comodines ni acciones de escritura. Las acciones de IAM y Backup no admiten restriccion por recurso util.
+              - Sid: IamCredentialReportAndAccessReview
+                Effect: Allow
+                Action:
+                  - 'iam:GenerateCredentialReport'
+                  - 'iam:GetCredentialReport'
+                  - 'iam:GetAccountSummary'
+                  - 'iam:ListAttachedUserPolicies'
+                  - 'iam:ListUserTags'
+                Resource: '*'
+              - Sid: BackupVerification
+                Effect: Allow
+                Action:
+                  - 'backup:ListProtectedResources'
+                  - 'backup:ListBackupJobs'
+                Resource: '*'
+              - Sid: Ec2KeyPairInventory
+                Effect: Allow
+                Action:
+                  - 'ec2:DescribeKeyPairs'
+                  - 'ec2:DescribeInstances'
+                Resource: '*'
+      Tags:
+        - Key: Purpose
+          Value: compliance-evidence-readonly
+        - Key: ManagedBy
+          Value: stackset
+
+Outputs:
+  RoleArn:
+    Description: ARN del rol de lectura en esta cuenta.
+    Value: !GetAtt EvidenceReaderRole.Arn

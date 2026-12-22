@@ -1,74 +1,115 @@
 {
   "settings": {
-    "collectorsPath": "collectors"
+    "organization": "Acme Corp",
+    "collectorsPath": "collectors",
+    "exceptionsFile": "exceptions.example.csv",
+    "frameworkMapFile": "frameworks/evidence-map.csv",
+    "validity": { "warnDays": 7, "graceDays": { "Daily": 1, "Weekly": 2, "Monthly": 5, "Quarterly": 10, "Annual": 30 } }
   },
   "controls": [
     {
       "id": "CTRL-001",
-      "name": "IAM credentials unused for more than 90 days",
+      "name": "Credenciales IAM sin uso por más de 90 días",
       "framework": "ISO 27001:2022 A.5.18",
-      "description": "Review of access rights: users and access keys that nobody uses.",
+      "description": "Revisión de derechos de acceso: usuarios y llaves de acceso que nadie usa.",
       "frequency": "mensual",
       "day": 1,
       "collector": "iam-unused-credentials",
       "parameters": { "maxAgeDays": 90 },
-      "owner": "Security team"
+      "owner": "Equipo de Seguridad",
+      "verdict": {
+        "rules": [
+          { "type": "maxFindings", "severity": ["critical", "high"], "value": 0, "onFail": "noCumple" },
+          { "type": "maxFindings", "value": 0, "onFail": "parcial" }
+        ]
+      }
     },
     {
       "id": "CTRL-002",
-      "name": "Backups: failed jobs of the previous month",
+      "name": "Respaldos: trabajos fallidos del mes anterior",
       "framework": "ISO 27001:2022 A.8.13",
-      "description": "Monthly review of failed backup jobs, on the 2nd of each month for the month that just ended.",
+      "description": "Revisión mensual de trabajos de respaldo fallidos, el día 2 para el mes que acaba de terminar.",
       "frequency": "mensual",
       "day": 2,
       "collector": "backup-verification",
       "parameters": { "month": "previous", "maxAgeHours": 48 },
-      "owner": "Infrastructure team"
+      "owner": "Equipo de Infraestructura",
+      "verdict": {
+        "rules": [
+          { "type": "maxFindings", "severity": ["critical"], "value": 0, "onFail": "noCumple" },
+          { "type": "maxMetric", "metric": "failedJobs", "value": 0, "onFail": "parcial" }
+        ]
+      }
     },
     {
       "id": "CTRL-003",
-      "name": "EC2 key pair inventory",
+      "name": "Inventario de llaves SSH de EC2",
       "framework": "ISO 27001:2022 A.8.24",
-      "description": "Quarterly inventory of SSH key pairs, their age and whether anything uses them.",
+      "description": "Inventario trimestral de llaves SSH, su antigüedad y si algo las usa.",
       "frequency": "trimestral",
       "day": 1,
       "month": 1,
       "collector": "ec2-keypairs-inventory",
       "parameters": { "regions": ["us-east-1", "eu-west-1"], "maxAgeDays": 365 },
-      "owner": "Infrastructure team"
+      "owner": "Equipo de Infraestructura",
+      "verdict": {
+        "rules": [
+          { "type": "minCoveragePct", "value": 90, "onFail": "noCumple" },
+          { "type": "maxFindings", "value": 0, "onFail": "parcial" }
+        ]
+      }
     },
     {
       "id": "CTRL-004",
-      "name": "Backups: freshness of the latest recovery points",
+      "name": "Respaldos: frescura de los últimos puntos de recuperación",
       "framework": "ISO 27001:2022 A.8.13",
-      "description": "Daily check that every protected resource has a recent recovery point.",
+      "description": "Verificación diaria de que cada recurso protegido tiene un punto de recuperación reciente.",
       "frequency": "diaria",
       "collector": "backup-verification",
       "parameters": { "month": "current", "maxAgeHours": 36 },
-      "owner": "Infrastructure team"
+      "owner": "Equipo de Infraestructura",
+      "validity": { "graceDays": 1 },
+      "verdict": {
+        "rules": [
+          { "type": "minCoveragePct", "value": 75, "onFail": "noCumple" },
+          { "type": "maxFindings", "severity": ["critical"], "value": 0, "onFail": "noCumple" },
+          { "type": "maxFindings", "value": 0, "onFail": "parcial" }
+        ]
+      }
     },
     {
       "id": "CTRL-005",
-      "name": "IAM spot check of unused credentials",
+      "name": "Muestreo semanal de credenciales IAM sin uso",
       "framework": "ISO 27001:2022 A.8.2",
-      "description": "Weekly (Monday) stricter check: 45 days of inactivity.",
+      "description": "Verificación semanal (lunes) más estricta: 45 días de inactividad.",
       "frequency": "semanal",
       "day": "monday",
       "collector": "iam-unused-credentials",
       "parameters": { "maxAgeDays": 45 },
-      "owner": "Security team"
+      "owner": "Equipo de Seguridad",
+      "verdict": {
+        "rules": [
+          { "type": "maxFindings", "severity": ["critical", "high"], "value": 2, "onFail": "noCumple" },
+          { "type": "maxFindings", "value": 0, "onFail": "parcial" }
+        ]
+      }
     },
     {
       "id": "CTRL-006",
-      "name": "Annual SSH key rotation review",
+      "name": "Revisión anual de rotación de llaves SSH",
       "framework": "ISO 27001:2022 A.8.24",
-      "description": "Annual review (December 1st) of keys older than a year.",
+      "description": "Revisión anual (1 de diciembre) de llaves con más de un año.",
       "frequency": "anual",
       "day": 1,
       "month": 12,
       "collector": "ec2-keypairs-inventory",
       "parameters": { "regions": ["us-east-1", "eu-west-1"], "maxAgeDays": 365 },
-      "owner": "Infrastructure team"
+      "owner": "Equipo de Infraestructura",
+      "verdict": {
+        "rules": [
+          { "type": "maxFindings", "value": 0, "onFail": "noCumple" }
+        ]
+      }
     }
   ]
 }

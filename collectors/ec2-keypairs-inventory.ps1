@@ -100,4 +100,13 @@ foreach ($x in $sorted) {
 }
 Write-CollectorText -Path (Join-Path $OutputDirectory 'summary.md') -Text ($md -join "`n")
 
-[pscustomobject]@{ Summary = $summary; Findings = ($rotate + $orphan + $errs) }
+# Hallazgos normalizados para el veredicto, el diff y las excepciones.
+$items = @($sorted | Where-Object { $_.Status -in @('ROTATE', 'ORPHAN_CANDIDATE', 'ERROR') } | ForEach-Object {
+        $sev = 'medium'; $code = 'key-needs-rotation'
+        if ($_.Status -eq 'ORPHAN_CANDIDATE') { $sev = 'low'; $code = 'key-orphan-candidate' }
+        if ($_.Status -eq 'ERROR') { $code = 'region-read-error' }
+        $res = ('{0}/{1}' -f $_.Region, $_.KeyName); if ($_.Status -eq 'ERROR') { $res = [string]$_.Region }
+        [pscustomobject]@{ Resource = $res; Finding = $code; Severity = $sev; Detail = ('{0} {1}' -f $_.AgeDays, $_.Detail).Trim() }
+    })
+$coverage = 100; if ($total -gt 0) { $coverage = [math]::Round(100 * ($total - $rotate - $orphan) / $total, 1) }
+[pscustomobject]@{ Summary = $summary; Findings = ($rotate + $orphan + $errs); FindingItems = $items; Metrics = [ordered]@{ keys = $total; toRotate = $rotate; orphans = $orphan; regionErrors = $errs; coveragePct = $coverage } }

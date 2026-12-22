@@ -1,0 +1,7 @@
+Id,Severity,Rule,System,Subjects,Finding,Action,Owner,Source,Status,ClosedOn,ClosureEvidence
+Q4-001,Critical,TERMINATED_ACTIVE,directory,frank.former@example.com; ivan.ex@example.com,Terminated people still active.,Disable the accounts.,Alice Example,directory-users-2026-11-02.csv,,,
+Q4-002,Critical,ROOT_NO_MFA,cloud,staging,The root account of staging has no MFA.,Enable MFA.,Dave Devops,root-summary-2026-11-02.csv,,,
+Q4-003,High,NO_MFA,code,davedev; octo-fan,Accounts without 2FA.,Enforce 2FA.,Bob Builder,code-members-2026-11-02.csv,,,
+Q4-004,Medium,NOT_IN_REGISTRY,tickets,heidi.hansen@example.com,Account that matches nobody in the registry.,Register or remove.,Carol Compliance,tickets-users-2026-11-02.csv,,,
+Q4-005,Low,LEGACY_DOMAIN,directory,judy.old@example.net,Legacy domain.,Migrate.,Alice Example,directory-users-2026-11-02.csv,,,
+Q4-006,Limitation,NO_EVIDENCE,edge,edge,No export of the edge console.,Obtain it.,Alice Example,,,,

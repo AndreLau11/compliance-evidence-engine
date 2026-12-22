@@ -1,0 +1,68 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  OPCIONAL. Bucket de custodia con S3 Object Lock para la copia inmutable de las evidencias
+  (settings.s3Lock en config.psd1). Despliegue en la cuenta central. Se crea con Object Lock desde el inicio
+  porque no se puede activar despues en un bucket existente sin pasos adicionales.
+
+Parameters:
+  BucketName:
+    Type: String
+    Description: Nombre global unico del bucket, por ejemplo acme-evidence-lock-123456789012.
+  RetentionDays:
+    Type: Number
+    Default: 2555
+    MinValue: 1
+    Description: Retencion por defecto (dias). 2555 = 7 anios.
+  RetentionMode:
+    Type: String
+    Default: COMPLIANCE
+    AllowedValues: [COMPLIANCE, GOVERNANCE]
+    Description: COMPLIANCE no se puede acortar ni borrar ni por el dueño de la cuenta; GOVERNANCE si, con permiso especial.
+
+Resources:
+  EvidenceBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketName: !Ref BucketName
+      ObjectLockEnabled: true
+      ObjectLockConfiguration:
+        ObjectLockEnabled: Enabled
+        Rule:
+          DefaultRetention:
+            Mode: !Ref RetentionMode
+            Days: !Ref RetentionDays
+      VersioningConfiguration:
+        Status: Enabled
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  EvidenceBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref EvidenceBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: DenyInsecureTransport
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource:
+              - !GetAtt EvidenceBucket.Arn
+              - !Sub '${EvidenceBucket.Arn}/*'
+            Condition:
+              Bool:
+                'aws:SecureTransport': 'false'
+
+Outputs:
+  BucketName:
+    Value: !Ref EvidenceBucket

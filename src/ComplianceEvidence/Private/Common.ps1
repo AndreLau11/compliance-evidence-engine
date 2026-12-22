@@ -67,6 +67,7 @@ function Get-CeePaths {
         Logs          = Join-Path $full 'logs'
         Index         = Join-Path $full 'index'
         Notifications = Join-Path $full 'notifications'
+        Custody       = Join-Path $full 'custody'
         Lock          = Join-Path (Join-Path $full 'state') 'run.lock'
     }
 }
@@ -104,4 +105,13 @@ function Get-CeeUniqueDirectory {
     $n = 2
     while (Test-Path -LiteralPath ('{0}_{1}' -f $Path, $n)) { $n++ }
     return ('{0}_{1}' -f $Path, $n)
+}
+
+# CSV UTF-8 (sin BOM) que conserva el encabezado aunque no haya filas.
+function Write-CeeCsv {
+    param([string]$Path, [object[]]$Rows, [string[]]$Columns)
+    $rows = @($Rows | Where-Object { $null -ne $_ })
+    if ($rows.Count -gt 0) { $text = (($rows | Select-Object $Columns | ConvertTo-Csv -NoTypeInformation) -join "`n") + "`n" }
+    else { $text = (($Columns | ForEach-Object { '"' + $_ + '"' }) -join ',') + "`n" }
+    Write-CeeText -Path $Path -Text $text
 }

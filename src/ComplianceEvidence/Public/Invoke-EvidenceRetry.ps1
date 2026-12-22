@@ -54,7 +54,7 @@ function Invoke-EvidenceRetry {
         }
         [void]$items.Add(@{ Control = $c; Period = $period })
     }
-    $r = Invoke-CeeBatch -Items @($items.ToArray()) -Paths $paths -Date $Date -CollectorsPath $CollectorsPath -AwsInvoker $AwsInvoker -LockWaitSeconds $LockWaitSeconds -Mode 'retry'
+    $r = Invoke-CeeBatch -Items @($items.ToArray()) -Paths $paths -Date $Date -CollectorsPath $CollectorsPath -AwsInvoker $AwsInvoker -LockWaitSeconds $LockWaitSeconds -Mode 'retry' -Context @{ Settings = $cal.Settings; BaseDir = $cal.BaseDir }
     $r = @($r)
     if ($gaveUp.Count -gt 0) {
         $log = Get-ChildItem -LiteralPath $paths.Logs -Filter 'retry-*.log' | Sort-Object Name | Select-Object -Last 1

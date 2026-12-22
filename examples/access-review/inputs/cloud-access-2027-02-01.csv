@@ -1,0 +1,10 @@
+person,type,account,id,origin,access,privileged,console,mfa,active_keys,last_used,days_unused,owner
+Alice Example,SSO,prod,,group Admin,AdministratorAccess,yes,,,,,,
+Alice Example,SSO,staging,,group Admin,AdministratorAccess,yes,,,,,,
+Dave Devops,SSO,prod,,direct,AdministratorAccess,yes,,,,,,
+Dave Devops,SSO,staging,,group DevOps,PowerUserAccess,no,,,,,,
+Erin Engineer,SSO,prod,,group Developers,ReadOnlyAccess,no,,,,,,
+Bob Builder,SSO,staging,,group Developers,ReadOnlyAccess,no,,,,,,
+legacy-deploy,IAM,prod,legacy-deploy,local,AdministratorAccess,yes,no,no,1,2026-06-01,245,
+ci-runner,IAM,prod,ci-runner,local,DeployPolicy,no,no,no,1,2027-02-01,0,dave.devops
+old-contractor,IAM,prod,old-contractor,local,,no,yes,no,0,2027-01-10,22,
