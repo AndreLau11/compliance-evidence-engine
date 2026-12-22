@@ -10,6 +10,7 @@
 /state/
 /index/
 /notifications/
+/custody/
 /logs/
 *.log
 

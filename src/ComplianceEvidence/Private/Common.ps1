@@ -67,6 +67,7 @@ function Get-CeePaths {
         Logs          = Join-Path $full 'logs'
         Index         = Join-Path $full 'index'
         Notifications = Join-Path $full 'notifications'
+        Custody       = Join-Path $full 'custody'
         Lock          = Join-Path (Join-Path $full 'state') 'run.lock'
     }
 }

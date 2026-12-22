@@ -93,6 +93,9 @@ function Invoke-CeeControl {
     $fwFiles = Get-CeeFrameworkFiles -Settings $settings -BaseDir $baseDir
     $fw = Get-CeeControlFrameworks -Control $Control -Map (Import-CeeFrameworkMap -Path $fwFiles.Map) -CollectorName $collectorName
 
+    $headLink = Get-CeeChainHead -Paths $Paths
+    $chain = [ordered]@{ sequence = ($headLink.Sequence + 1); previousManifestSha256 = $headLink.Sha256; previousFolder = $headLink.Folder }
+
     $manifest = [ordered]@{
         schemaVersion = 1
         controlId     = $Control.Id
@@ -114,11 +117,16 @@ function Invoke-CeeControl {
         validity      = $validity
         frameworks    = $fw
         diff          = $diffSummary
+        chain         = $chain
         files         = $files
     }
     Write-CeeJson -Path (Join-Path $folder 'manifest.json') -Object $manifest
 
+    # Cadena de custodia: este manifiesto pasa a ser la cabeza de la cadena.
+    $manHash = Get-CeeSha256 -Path (Join-Path $folder 'manifest.json')
     $rel = Get-CeeRelativePath -Base $Paths.Root -Path $folder
+    Set-CeeChainHead -Paths $Paths -Sequence $chain.sequence -Sha256 $manHash -Folder $rel
+    Invoke-CeeCustody -Paths $Paths -Folder $folder -Settings $settings -Date $Date -LogFile $LogFile
     Set-CeeState -Paths $Paths -ControlId $Control.Id -Period $Period -Result $result -EvidenceFolder $rel -ErrorText $errorText
     $attempt = [int](Get-CeeState -Paths $Paths -ControlId $Control.Id -Period $Period).attempts
     if ($result -eq 'OK') {
