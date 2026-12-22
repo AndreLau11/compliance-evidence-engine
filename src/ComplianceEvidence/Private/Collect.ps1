@@ -89,6 +89,7 @@ function Invoke-CeeControl {
     $verdict['excepted'] = @($split.Excepted | ForEach-Object { [ordered]@{ key = $_.key; severity = $_.severity; approver = $_.exceptionApprover; expires = $_.exceptionExpires } })
 
     $validity = Get-CeeValidity -Control $Control -RunDate $Date -Settings $settings
+    $diffSummary = Get-CeeDiffSummary -Paths $Paths -ControlId $Control.Id -Folder $folder -CurrentItems $findingItems -CurrentMetrics $metrics
     $fwFiles = Get-CeeFrameworkFiles -Settings $settings -BaseDir $baseDir
     $fw = Get-CeeControlFrameworks -Control $Control -Map (Import-CeeFrameworkMap -Path $fwFiles.Map) -CollectorName $collectorName
 
@@ -112,6 +113,7 @@ function Invoke-CeeControl {
         verdict       = $verdict
         validity      = $validity
         frameworks    = $fw
+        diff          = $diffSummary
         files         = $files
     }
     Write-CeeJson -Path (Join-Path $folder 'manifest.json') -Object $manifest

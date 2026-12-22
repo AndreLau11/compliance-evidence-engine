@@ -18,6 +18,7 @@
         'Get-EvidenceException'
         'Get-EvidenceValidity'
         'Get-EvidenceFrameworkCoverage'
+        'Get-EvidenceDiff'
         'New-EvidenceIndex'
         'Send-EvidenceNotification'
         'Install-EvidenceSchedule'
