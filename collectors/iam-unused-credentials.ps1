@@ -101,4 +101,11 @@ if ($rows.Count -gt 0) {
 } else { $md.Add('No findings.') }
 Write-CollectorText -Path (Join-Path $OutputDirectory 'summary.md') -Text ($md -join "`n")
 
-[pscustomobject]@{ Summary = $summary; Findings = $rows.Count }
+# Hallazgos normalizados para el veredicto, el diff y las excepciones (clave estable: usuario + credencial).
+$items = @($rows | ForEach-Object {
+        $sev = 'medium'
+        if ($_.LastUsed -eq 'never' -or ($null -ne $_.DaysSinceUse -and $_.DaysSinceUse -gt (2 * $maxAge))) { $sev = 'high' }
+        [pscustomobject]@{ Resource = $_.User; Finding = ($_.Credential + '-unused'); Severity = $sev; Detail = $_.Reason }
+    })
+$coverage = 100; if ($reviewed -gt 0) { $coverage = [math]::Round(100 * ($reviewed - $usersAffected) / $reviewed, 1) }
+[pscustomobject]@{ Summary = $summary; Findings = $rows.Count; FindingItems = $items; Metrics = @{ usersReviewed = $reviewed; usersAffected = $usersAffected; coveragePct = $coverage } }

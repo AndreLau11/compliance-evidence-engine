@@ -1,4 +1,4 @@
-# Running a control: resolve the collector plugin, run it, seal the output in a manifest, record state.
+﻿# Running a control: resolve the collector plugin, run it, seal the output in a manifest, record state.
 
 function Resolve-CeeCollector {
     param([Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$CollectorsPath)
@@ -17,14 +17,18 @@ function Invoke-CeeControl {
         [Parameter(Mandatory)]$Paths,
         [Parameter(Mandatory)][string]$CollectorsPath,
         [scriptblock]$AwsInvoker,
-        [string]$LogFile
+        [string]$LogFile,
+        [hashtable]$Context = @{}
     )
-    $startedUtc = [DateTime]::UtcNow
+    $startedUtc = Get-CeeClockNow -Date $Date
     $controlDir = Join-Path $Paths.Evidence $Control.Id
     $folder = Get-CeeUniqueDirectory -Path (Join-Path $controlDir $Date.ToString('yyyy-MM-dd'))
     New-Item -ItemType Directory -Force -Path $folder | Out-Null
 
     $result = 'OK'; $errorText = ''; $info = $null; $out = $null
+    $findingItems = @(); $metrics = @{}; $settings = @{}; $baseDir = ''
+    if ($Context.ContainsKey('Settings') -and $Context.Settings) { $settings = $Context.Settings }
+    if ($Context.ContainsKey('BaseDir')) { $baseDir = [string]$Context.BaseDir }
     try {
         $script = Resolve-CeeCollector -Name $Control.Collector -CollectorsPath $CollectorsPath
         $info = & $script -Describe
@@ -35,6 +39,15 @@ function Invoke-CeeControl {
         if ($AwsInvoker) { $splat['AwsInvoker'] = $AwsInvoker }
         $raw = @(& $script @splat)
         $out = $raw | Where-Object { $_ -is [pscustomobject] -and $_.PSObject.Properties['Summary'] } | Select-Object -Last 1
+        if ($out) {
+            # Hallazgos normalizados + metricas: base del veredicto, del diff y de las excepciones (findings.json queda sellado con el resto).
+            if ($out.PSObject.Properties['Metrics'] -and $out.Metrics) { $metrics = ConvertTo-CeeHashtable $out.Metrics }
+            if ($out.PSObject.Properties['FindingItems']) { $findingItems = ConvertTo-CeeFindingItems $out.FindingItems }
+            elseif ($out.PSObject.Properties['Findings'] -and $null -ne $out.Findings) {
+                $findingItems = ConvertTo-CeeFindingItems @(1..[int]$out.Findings | ForEach-Object { [pscustomobject]@{ Resource = ('item-{0}' -f $_); Finding = 'unspecified' } })
+            }
+            Write-CeeJson -Path (Join-Path $folder 'findings.json') -Object ([ordered]@{ schemaVersion = 1; items = @($findingItems); metrics = $metrics })
+        }
     } catch {
         $result = 'FAILED'
         $errorText = $_.Exception.Message
@@ -63,7 +76,18 @@ function Invoke-CeeControl {
         $summary = [string]$out.Summary
         if ($out.PSObject.Properties['Findings'] -and $null -ne $out.Findings) { $findings = [int]$out.Findings }
     }
-    $finished = [DateTime]::UtcNow
+    $finished = Get-CeeClockNow -Date $Date
+    $finishedStr = $finished.ToString('yyyy-MM-ddTHH:mm:ssZ')
+
+    # Veredicto: reglas del control sobre los hallazgos netos (sin los exceptuados vigentes).
+    $exceptions = Import-CeeExceptions -Path (Resolve-CeeSettingPath -Settings $settings -Name 'exceptionsFile' -BaseDir $baseDir)
+    $split = Split-CeeFindingsByException -Items $findingItems -Control $Control -Exceptions $exceptions -Now $finished
+    $verdict = Get-CeeVerdict -Rules $Control.Verdict -Items $split.Net -Metrics $metrics -Result $result -FinishedUtc $finishedStr -Now $finished
+    $verdict['evaluatedUtc'] = $finishedStr
+    $verdict['findingsNet'] = @($split.Net).Count
+    $verdict['findingsExcepted'] = @($split.Excepted).Count
+    $verdict['excepted'] = @($split.Excepted | ForEach-Object { [ordered]@{ key = $_.key; severity = $_.severity; approver = $_.exceptionApprover; expires = $_.exceptionExpires } })
+
     $manifest = [ordered]@{
         schemaVersion = 1
         controlId     = $Control.Id
@@ -73,13 +97,15 @@ function Invoke-CeeControl {
         period        = $Period
         runDate       = $Date.ToString('yyyy-MM-dd')
         startedUtc    = $startedUtc.ToString('yyyy-MM-ddTHH:mm:ssZ')
-        finishedUtc   = $finished.ToString('yyyy-MM-ddTHH:mm:ssZ')
+        finishedUtc   = $finishedStr
         collector     = [ordered]@{ name = $collectorName; version = $collectorVersion }
         runner        = (Get-CeeRunnerInfo)
         result        = $result
         error         = $errorText
         summary       = $summary
         findings      = $findings
+        metrics       = $metrics
+        verdict       = $verdict
         files         = $files
     }
     Write-CeeJson -Path (Join-Path $folder 'manifest.json') -Object $manifest
@@ -115,7 +141,8 @@ function Invoke-CeeBatch {
         [scriptblock]$AwsInvoker,
         [int]$LockWaitSeconds = 0,
         [switch]$Force,
-        [string]$Mode = 'run'
+        [string]$Mode = 'run',
+        [hashtable]$Context = @{}
     )
     foreach ($d in @($Paths.Evidence, $Paths.State, $Paths.Logs)) {
         if (-not (Test-Path -LiteralPath $d)) { New-Item -ItemType Directory -Force -Path $d | Out-Null }
@@ -154,7 +181,7 @@ function Invoke-CeeBatch {
     }
     try {
         foreach ($it in $todo) {
-            $r = Invoke-CeeControl -Control $it.Control -Period $it.Period -Date $Date -Paths $Paths -CollectorsPath $CollectorsPath -AwsInvoker $AwsInvoker -LogFile $log
+            $r = Invoke-CeeControl -Control $it.Control -Period $it.Period -Date $Date -Paths $Paths -CollectorsPath $CollectorsPath -AwsInvoker $AwsInvoker -LogFile $log -Context $Context
             [void]$results.Add($r)
         }
     } finally {
@@ -163,6 +190,14 @@ function Invoke-CeeBatch {
     $failed = @($results | Where-Object { $_.Result -eq 'FAILED' }).Count
     Write-CeeLog -Path $log -Message ('== end: {0} OK / {1} FAILED / {2} SKIPPED ==' -f @($results | Where-Object { $_.Result -eq 'OK' }).Count, $failed, @($results | Where-Object { $_.Result -eq 'SKIPPED' }).Count)
     return , @($results.ToArray())
+}
+
+# Reloj del motor: la hora real, salvo que -Date traiga solo fecha (demos y pruebas), que usa ese dÃ­a a las 12:00 UTC
+# para que los ejemplos generados sean reproducibles.
+function Get-CeeClockNow {
+    param([datetime]$Date)
+    if ($Date.TimeOfDay.Ticks -eq 0) { return [datetime]::SpecifyKind($Date.Date.AddHours(12), [DateTimeKind]::Utc) }
+    return [DateTime]::UtcNow
 }
 
 function Get-CeeDefaultCollectorsPath {

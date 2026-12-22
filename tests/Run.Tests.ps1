@@ -44,7 +44,7 @@ Describe 'Invoke-EvidenceRun: evidence and manifest' {
         $m.period | Should -Be '2026-10'
         $m.framework | Should -Be 'A.5.18'
         [string]$m.startedUtc | Should -Not -BeNullOrEmpty
-        @($m.files).Count | Should -Be 2
+        @($m.files).Count | Should -Be 3
         foreach ($f in $m.files) {
             $expected = (Get-FileHash -LiteralPath (Join-Path $script:Root ('evidence/CTRL-A/2026-10-01/' + $f.path)) -Algorithm SHA256).Hash.ToLowerInvariant()
             $f.sha256 | Should -Be $expected

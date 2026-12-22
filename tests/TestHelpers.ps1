@@ -106,3 +106,19 @@ function New-FakeAws {
         return $v
     }.GetNewClosure()
 }
+
+# Recolector que devuelve hallazgos normalizados (FindingItems) y metricas, segun sus parametros (items, coverage).
+function New-FindingsCollector {
+    param([string]$Dir)
+    New-Item -ItemType Directory -Force -Path $Dir | Out-Null
+    Set-Content -LiteralPath (Join-Path $Dir 'findings-collector.ps1') -Encoding ASCII -Value @'
+param([hashtable]$Parameters = @{}, [string]$OutputDirectory, [datetime]$Now = (Get-Date), [scriptblock]$AwsInvoker, [switch]$Describe)
+if ($Describe) { return [pscustomobject]@{ Name = 'findings-collector'; Version = '1.0.0'; RequiredPermissions = @('iam:GetUser') } }
+$items = @()
+if ($Parameters['items']) { $items = @($Parameters['items'] | ForEach-Object { [pscustomobject]@{ Resource = $_.resource; Finding = $_.finding; Severity = $_.severity; Detail = 'detalle' } }) }
+[IO.File]::WriteAllText((Join-Path $OutputDirectory 'data.csv'), "a`n1`n")
+$m = @{}
+if ($null -ne $Parameters['coverage']) { $m['coveragePct'] = $Parameters['coverage'] }
+[pscustomobject]@{ Summary = ('{0} hallazgos' -f $items.Count); Findings = $items.Count; FindingItems = $items; Metrics = $m }
+'@
+}

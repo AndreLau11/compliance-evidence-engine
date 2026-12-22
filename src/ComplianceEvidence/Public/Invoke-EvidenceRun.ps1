@@ -55,6 +55,6 @@ function Invoke-EvidenceRun {
     if ($freqs.Count -gt 0) { $selected = @($selected | Where-Object { $freqs -contains $_.Frequency }) }
 
     $items = @($selected | ForEach-Object { @{ Control = $_; Period = (Get-CeePeriodKey -Control $_ -Occurrence $Date) } })
-    $r = Invoke-CeeBatch -Items $items -Paths $paths -Date $Date -CollectorsPath $CollectorsPath -AwsInvoker $AwsInvoker -LockWaitSeconds $LockWaitSeconds -Force:$Force -Mode 'run'
+    $r = Invoke-CeeBatch -Items $items -Paths $paths -Date $Date -CollectorsPath $CollectorsPath -AwsInvoker $AwsInvoker -LockWaitSeconds $LockWaitSeconds -Force:$Force -Mode 'run' -Context @{ Settings = $cal.Settings; BaseDir = $cal.BaseDir }
     return @($r)
 }

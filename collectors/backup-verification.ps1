@@ -109,4 +109,13 @@ if ($jobRows.Count -gt 0) {
 } else { $md.Add('No failed jobs in the window.') }
 Write-CollectorText -Path (Join-Path $OutputDirectory 'summary.md') -Text ($md -join "`n")
 
-[pscustomobject]@{ Summary = $summary; Findings = $findings }
+# Hallazgos normalizados para el veredicto, el diff y las excepciones.
+$items = New-Object System.Collections.ArrayList
+foreach ($x in $pointRows) {
+    if ($x.Status -eq 'STALE') { [void]$items.Add([pscustomobject]@{ Resource = $x.Resource; Finding = 'recovery-point-stale'; Severity = 'medium'; Detail = ('{0} h sin punto de recuperacion' -f $x.AgeHours) }) }
+    elseif ($x.Status -eq 'NO_BACKUP') { [void]$items.Add([pscustomobject]@{ Resource = $x.Resource; Finding = 'no-recovery-point'; Severity = 'critical'; Detail = 'sin ningun punto de recuperacion' }) }
+}
+foreach ($j in $jobRows) { [void]$items.Add([pscustomobject]@{ Resource = ('{0}/{1}' -f $j.Resource, $j.JobId); Finding = 'backup-job-failed'; Severity = 'high'; Detail = $j.Message }) }
+$fresh = @($pointRows | Where-Object { $_.Status -eq 'OK' }).Count
+$coverage = 100; if ($pointRows.Count -gt 0) { $coverage = [math]::Round(100 * $fresh / $pointRows.Count, 1) }
+[pscustomobject]@{ Summary = $summary; Findings = $findings; FindingItems = @($items.ToArray()); Metrics = @{ resources = $pointRows.Count; stale = $stale; noBackup = $none; failedJobs = $jobRows.Count; coveragePct = $coverage } }
