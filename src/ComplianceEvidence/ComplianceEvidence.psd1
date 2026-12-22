@@ -23,6 +23,7 @@
         'New-EvidenceTimestamp'
         'Test-EvidenceTimestamp'
         'Publish-EvidenceToS3'
+        'Sync-EvidenceAccount'
         'New-EvidenceIndex'
         'Send-EvidenceNotification'
         'Install-EvidenceSchedule'

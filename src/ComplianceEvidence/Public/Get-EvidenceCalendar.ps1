@@ -15,7 +15,11 @@
         Get-EvidenceCalendar -Path .\controls.example.json
     #>
     [CmdletBinding()]
-    param([Parameter(Mandatory)][string]$Path)
+    param(
+        [Parameter(Mandatory)][string]$Path,
+        # Para Sync-EvidenceAccount: leer el calendario sin expandir accounts = 'all' (el archivo de cuentas aun no existe).
+        [switch]$NoAccountExpansion
+    )
 
     $full = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($Path)
     if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { throw "Calendar not found: $Path" }
@@ -79,7 +83,8 @@
         # Cuentas: un control por cuenta (el resto del motor no necesita saber que hay varias cuentas)
         $targets = @($null)
         if ($c.PSObject.Properties['accounts'] -and $null -ne $c.accounts) {
-            if ([string]$c.accounts -eq 'all') {
+            if ([string]$c.accounts -eq 'all' -and $NoAccountExpansion) { $targets = @($null) }
+            elseif ([string]$c.accounts -eq 'all') {
                 if ($null -eq $accountList) { $accountList = @(Get-CeeAccountList -Settings $settings -BaseDir $baseDir) }
                 $targets = @($accountList)
                 if ($targets.Count -eq 0) { throw "Control ${id}: accounts = 'all' pero no hay cuentas (revise settings.accountsFile o ejecute Sync-EvidenceAccount)." }
@@ -88,7 +93,7 @@
                         if ($_ -is [string] -or $_ -is [long] -or $_ -is [int]) { @{ id = [string]$_; name = '' } } else { @{ id = [string]$_.id; name = [string]$_.name } }
                     })
             }
-            foreach ($t in $targets) { if ($t.id -notmatch '^\d{12}$') { throw "Control ${id}: id de cuenta inválido '$($t.id)' (12 dígitos)." } }
+            foreach ($t in $targets) { if ($t -and $t.id -notmatch '^\d{12}$') { throw "Control ${id}: id de cuenta inválido '$($t.id)' (12 dígitos)." } }
         }
         foreach ($t in $targets) {
             $cid = $id; $cname = [string]$c.name; $acct = ''; $acctName = ''

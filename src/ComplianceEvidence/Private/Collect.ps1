@@ -35,6 +35,11 @@ function Invoke-CeeControl {
         # A date-only -Date (demos, tests) is taken as midnight UTC so results do not depend on the machine time zone.
         $now = $Date
         if ($Date.TimeOfDay.Ticks -eq 0) { $now = [datetime]::SpecifyKind($Date.Date, [DateTimeKind]::Utc) }
+        # Multi-cuenta: assume-role al rol de solo lectura de esa cuenta; las credenciales viven solo durante cada llamada.
+        if ($Control.AccountId) {
+            $creds = Invoke-CeeAssumeRole -AccountId $Control.AccountId -AssumeRole (Get-CeeSettingBlock -Settings $settings -Name 'assumeRole') -BaseInvoker $AwsInvoker
+            $AwsInvoker = New-CeeAccountInvoker -Credentials $creds -BaseInvoker $AwsInvoker -CollectorsPath $CollectorsPath
+        }
         $splat = @{ Parameters = $Control.Parameters; OutputDirectory = $folder; Now = $now }
         if ($AwsInvoker) { $splat['AwsInvoker'] = $AwsInvoker }
         $raw = @(& $script @splat)
@@ -100,6 +105,8 @@ function Invoke-CeeControl {
         schemaVersion = 1
         controlId     = $Control.Id
         controlName   = $Control.Name
+        baseControlId = $Control.BaseId
+        accountId     = $Control.AccountId
         framework     = $Control.Framework
         owner         = $Control.Owner
         period        = $Period
