@@ -70,7 +70,7 @@
         $owner = ''; if ($c.PSObject.Properties['owner']) { $owner = [string]$c.owner }
         $desc = ''; if ($c.PSObject.Properties['description']) { $desc = [string]$c.description }
         $rules = @()
-        if ($c.PSObject.Properties['verdict'] -and $c.verdict) { $rules = ConvertTo-CeeVerdictRules -Verdict $c.verdict -ControlId $id }
+        if ($c.PSObject.Properties['verdict'] -and $c.verdict) { $rules = @(ConvertTo-CeeVerdictRules -Verdict $c.verdict -ControlId $id) }
         $validity = @{}
         if ($c.PSObject.Properties['validity'] -and $c.validity) { $validity = ConvertTo-CeeHashtable $c.validity }
         $frameworks = @{}

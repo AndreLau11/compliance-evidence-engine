@@ -5,7 +5,7 @@
 
 function Import-CeeExceptions {
     param([string]$Path)
-    if (-not $Path -or -not (Test-Path -LiteralPath $Path -PathType Leaf)) { return , @() }
+    if (-not $Path -or -not (Test-Path -LiteralPath $Path -PathType Leaf)) { return @() }
     $rows = @([IO.File]::ReadAllText($Path, [Text.Encoding]::UTF8) | ConvertFrom-Csv)
     $out = New-Object System.Collections.ArrayList
     $n = 0
@@ -39,7 +39,7 @@ function Import-CeeExceptions {
                 InvalidReason = $invalid
             })
     }
-    return , @($out.ToArray())
+    return @($out.ToArray())
 }
 
 # Estado de una excepción en una fecha: Vigente | Vencida | Futura | Invalida

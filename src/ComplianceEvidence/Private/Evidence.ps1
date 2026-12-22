@@ -9,7 +9,7 @@ function Get-CeeEvidenceEntries {
         [datetime]$To
     )
     $out = New-Object System.Collections.ArrayList
-    if (-not (Test-Path -LiteralPath $Paths.Evidence)) { return , @() }
+    if (-not (Test-Path -LiteralPath $Paths.Evidence)) { return @() }
     foreach ($cd in @(Get-ChildItem -LiteralPath $Paths.Evidence -Directory | Sort-Object Name)) {
         foreach ($fd in @(Get-ChildItem -LiteralPath $cd.FullName -Directory | Sort-Object Name)) {
             $manPath = Join-Path $fd.FullName 'manifest.json'
@@ -24,7 +24,7 @@ function Get-CeeEvidenceEntries {
             [void]$out.Add([pscustomobject]@{ ControlId = $cid; Folder = $fd.FullName; FolderName = $fd.Name; Manifest = $m; Date = $rd; ManifestPath = $manPath })
         }
     }
-    return , @($out.ToArray() | Sort-Object Date, ControlId, FolderName)
+    return @($out.ToArray() | Sort-Object Date, ControlId, FolderName)
 }
 
 # Lee findings.json de una carpeta de evidencia (o sintetiza a partir del manifiesto si es una evidencia antigua).

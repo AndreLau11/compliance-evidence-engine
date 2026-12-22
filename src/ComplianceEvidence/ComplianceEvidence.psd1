@@ -15,6 +15,8 @@
         'Test-EvidenceIntegrity'
         'Get-EvidenceVerdict'
         'Get-EvidenceEffectiveness'
+        'Get-EvidenceException'
+        'Get-EvidenceValidity'
         'New-EvidenceIndex'
         'Send-EvidenceNotification'
         'Install-EvidenceSchedule'

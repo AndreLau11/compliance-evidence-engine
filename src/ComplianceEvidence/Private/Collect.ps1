@@ -42,9 +42,9 @@ function Invoke-CeeControl {
         if ($out) {
             # Hallazgos normalizados + metricas: base del veredicto, del diff y de las excepciones (findings.json queda sellado con el resto).
             if ($out.PSObject.Properties['Metrics'] -and $out.Metrics) { $metrics = ConvertTo-CeeHashtable $out.Metrics }
-            if ($out.PSObject.Properties['FindingItems']) { $findingItems = ConvertTo-CeeFindingItems $out.FindingItems }
+            if ($out.PSObject.Properties['FindingItems']) { $findingItems = @(ConvertTo-CeeFindingItems $out.FindingItems) }
             elseif ($out.PSObject.Properties['Findings'] -and $null -ne $out.Findings) {
-                $findingItems = ConvertTo-CeeFindingItems @(1..[int]$out.Findings | ForEach-Object { [pscustomobject]@{ Resource = ('item-{0}' -f $_); Finding = 'unspecified' } })
+                $findingItems = @(ConvertTo-CeeFindingItems @(1..[int]$out.Findings | ForEach-Object { [pscustomobject]@{ Resource = ('item-{0}' -f $_); Finding = 'unspecified' } }))
             }
             Write-CeeJson -Path (Join-Path $folder 'findings.json') -Object ([ordered]@{ schemaVersion = 1; items = @($findingItems); metrics = $metrics })
         }
@@ -80,13 +80,15 @@ function Invoke-CeeControl {
     $finishedStr = $finished.ToString('yyyy-MM-ddTHH:mm:ssZ')
 
     # Veredicto: reglas del control sobre los hallazgos netos (sin los exceptuados vigentes).
-    $exceptions = Import-CeeExceptions -Path (Resolve-CeeSettingPath -Settings $settings -Name 'exceptionsFile' -BaseDir $baseDir)
+    $exceptions = @(Import-CeeExceptions -Path (Resolve-CeeSettingPath -Settings $settings -Name 'exceptionsFile' -BaseDir $baseDir))
     $split = Split-CeeFindingsByException -Items $findingItems -Control $Control -Exceptions $exceptions -Now $finished
     $verdict = Get-CeeVerdict -Rules $Control.Verdict -Items $split.Net -Metrics $metrics -Result $result -FinishedUtc $finishedStr -Now $finished
     $verdict['evaluatedUtc'] = $finishedStr
     $verdict['findingsNet'] = @($split.Net).Count
     $verdict['findingsExcepted'] = @($split.Excepted).Count
     $verdict['excepted'] = @($split.Excepted | ForEach-Object { [ordered]@{ key = $_.key; severity = $_.severity; approver = $_.exceptionApprover; expires = $_.exceptionExpires } })
+
+    $validity = Get-CeeValidity -Control $Control -RunDate $Date -Settings $settings
 
     $manifest = [ordered]@{
         schemaVersion = 1
@@ -106,6 +108,7 @@ function Invoke-CeeControl {
         findings      = $findings
         metrics       = $metrics
         verdict       = $verdict
+        validity      = $validity
         files         = $files
     }
     Write-CeeJson -Path (Join-Path $folder 'manifest.json') -Object $manifest

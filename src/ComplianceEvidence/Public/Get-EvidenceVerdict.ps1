@@ -30,7 +30,7 @@
     $cal = Get-EvidenceCalendar -Path $CalendarPath
     $paths = Get-CeePaths -Root $Root
     if (-not $ExceptionsPath) { $ExceptionsPath = Resolve-CeeSettingPath -Settings $cal.Settings -Name 'exceptionsFile' -BaseDir $cal.BaseDir }
-    $exceptions = Import-CeeExceptions -Path $ExceptionsPath
+    $exceptions = @(Import-CeeExceptions -Path $ExceptionsPath)
     $evalNow = $Date
     if ($Date.TimeOfDay.Ticks -eq 0) { $evalNow = [datetime]::SpecifyKind($Date.Date.AddHours(12), [DateTimeKind]::Utc) } else { $evalNow = $Date.ToUniversalTime() }
 

@@ -28,7 +28,7 @@ function Get-CeeVerdictLabel {
 function ConvertTo-CeeVerdictRules {
     param($Verdict, [string]$ControlId = '?')
     $rules = New-Object System.Collections.ArrayList
-    if ($null -eq $Verdict) { return , @() }
+    if ($null -eq $Verdict) { return @() }
     $raw = $null
     if ($Verdict -is [System.Collections.IDictionary]) { $raw = $Verdict['rules'] } elseif ($Verdict.PSObject.Properties['rules']) { $raw = $Verdict.rules }
     foreach ($r in @($raw)) {
@@ -55,7 +55,7 @@ function ConvertTo-CeeVerdictRules {
         if ($type -in @('maxMetric', 'minMetric') -and -not $h['metric']) { throw "Control ${ControlId}: la regla '$type' necesita 'metric'." }
         [void]$rules.Add(@{ type = $type; value = [double]$h['value']; onFail = $onFail; severity = $sev; metric = [string]$h['metric'] })
     }
-    return , @($rules.ToArray())
+    return @($rules.ToArray())
 }
 
 function Get-CeeRuleText {
@@ -150,5 +150,5 @@ function ConvertTo-CeeFindingItems {
         $detail = ''; if ($i.PSObject.Properties['Detail'] -and $i.Detail) { $detail = [string]$i.Detail }
         [void]$out.Add([ordered]@{ key = ('{0}|{1}' -f $res, $fnd); resource = $res; finding = $fnd; severity = $sev; detail = $detail })
     }
-    return , @($out.ToArray())
+    return @($out.ToArray())
 }
