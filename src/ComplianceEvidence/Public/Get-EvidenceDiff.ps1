@@ -21,6 +21,8 @@
     $paths = Get-CeePaths -Root $Root
     $filter = @{ Paths = $paths }
     if ($ControlId) { $filter['ControlId'] = $ControlId }
+    if ($PSBoundParameters.ContainsKey('From')) { $filter['From'] = $From }
+    if ($PSBoundParameters.ContainsKey('To')) { $filter['To'] = $To }
     $entries = @(Get-CeeEvidenceEntries @filter | Where-Object { [string]$_.Manifest.result -eq 'OK' })
     $targets = $entries
     if (-not $All) { $targets = @($entries | Group-Object ControlId | ForEach-Object { $_.Group | Sort-Object Date, FolderName | Select-Object -Last 1 } | Sort-Object ControlId) }

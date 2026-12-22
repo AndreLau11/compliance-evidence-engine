@@ -26,7 +26,7 @@
     )
     $cal = Get-EvidenceCalendar -Path $CalendarPath
     $paths = Get-CeePaths -Root $Root
-    $entries = @(Get-CeeEvidenceEntries -Paths $paths)
+    $entries = @(Get-CeeEvidenceEntries -Paths $paths -To $Date)
     $rows = New-Object System.Collections.ArrayList
     foreach ($c in $cal.Controls) {
         if (-not $c.Enabled) { continue }

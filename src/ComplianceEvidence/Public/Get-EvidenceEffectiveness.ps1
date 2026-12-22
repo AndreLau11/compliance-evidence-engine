@@ -17,7 +17,7 @@
         [string]$ExceptionsPath,
         $Verdicts
     )
-    if (-not $Verdicts) {
+    if (-not $PSBoundParameters.ContainsKey('Verdicts')) {
         $splat = @{ CalendarPath = $CalendarPath; Root = $Root; Date = $Date }
         if ($PSBoundParameters.ContainsKey('From')) { $splat['From'] = $From }
         if ($PSBoundParameters.ContainsKey('To')) { $splat['To'] = $To }

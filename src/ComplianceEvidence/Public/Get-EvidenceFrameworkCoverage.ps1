@@ -27,7 +27,7 @@
     $files = Get-CeeFrameworkFiles -Settings $cal.Settings -BaseDir $cal.BaseDir
     $map = Import-CeeFrameworkMap -Path $files.Map
     $catalog = @(Import-CeeFrameworkCatalog -Path $files.Catalog)
-    $vsplat = @{ CalendarPath = $CalendarPath; Root = $Root; Date = $Date; Latest = $true }
+    $vsplat = @{ CalendarPath = $CalendarPath; Root = $Root; Date = $Date; Latest = $true; To = $Date }
     if ($ExceptionsPath) { $vsplat['ExceptionsPath'] = $ExceptionsPath }
     $verdicts = @(Get-EvidenceVerdict @vsplat)
     $validity = @(Get-EvidenceValidity -CalendarPath $CalendarPath -Root $Root -Date $Date)
