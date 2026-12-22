@@ -1,0 +1,4 @@
+2026-12-22 21:53:06 [INFO] == run for 2026-10-02 | 2 candidate(s) | ComplianceEvidence/2.0.0 PowerShell/5.1 ==
+2026-12-22 21:53:06 [INFO] CTRL-002 [2026-10] OK -> evidence/CTRL-002/2026-10-02 (4 file(s)) 5 resource(s): 1 stale (>48 h), 0 without recovery point; 2 failed job(s) in 2026-09
+2026-12-22 21:53:07 [INFO] CTRL-004 [2026-10-02] OK -> evidence/CTRL-004/2026-10-02_2 (4 file(s)) 5 resource(s): 1 stale (>36 h), 0 without recovery point; 0 failed job(s) in 2026-10
+2026-12-22 21:53:07 [INFO] == end: 2 OK / 0 FAILED / 0 SKIPPED ==

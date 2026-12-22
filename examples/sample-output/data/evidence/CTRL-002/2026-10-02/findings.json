@@ -1,0 +1,33 @@
+{
+    "schemaVersion":  1,
+    "items":  [
+                  {
+                      "key":  "vol-reports|recovery-point-stale",
+                      "resource":  "vol-reports",
+                      "finding":  "recovery-point-stale",
+                      "severity":  "medium",
+                      "detail":  "130 h sin punto de recuperacion"
+                  },
+                  {
+                      "key":  "orders-db/job-0001|backup-job-failed",
+                      "resource":  "orders-db/job-0001",
+                      "finding":  "backup-job-failed",
+                      "severity":  "high",
+                      "detail":  "Insufficient permissions on the backup role"
+                  },
+                  {
+                      "key":  "vol-app-01/job-0002|backup-job-failed",
+                      "resource":  "vol-app-01/job-0002",
+                      "finding":  "backup-job-failed",
+                      "severity":  "high",
+                      "detail":  "Snapshot timed out"
+                  }
+              ],
+    "metrics":  {
+                    "coveragePct":  80,
+                    "failedJobs":  2,
+                    "noBackup":  0,
+                    "resources":  5,
+                    "stale":  1
+                }
+}

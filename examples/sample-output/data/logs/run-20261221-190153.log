@@ -1,5 +1,0 @@
-2026-12-21 19:01:53 [INFO] == run for 2026-10-01 | 3 candidate(s) | ComplianceEvidence/1.0.0 PowerShell/5.1 ==
-2026-12-21 19:01:54 [INFO] CTRL-001 [2026-10] OK -> evidence/CTRL-001/2026-10-01 (3 file(s)) 4 unused credential(s) older than 90 days across 4 of 6 user(s) reviewed
-2026-12-21 19:01:54 [INFO] CTRL-003 [2026-Q4] OK -> evidence/CTRL-003/2026-10-01 (2 file(s)) 4 key pair(s) in 2 region(s): 1 to rotate (in use, >365 d), 1 orphan candidate(s), 0 region error(s)
-2026-12-21 19:01:54 [ERROR] CTRL-004 [2026-10-01] FAILED (attempt 1): An error occurred (AccessDeniedException) when calling the ListProtectedResources operation: User is not authorized
-2026-12-21 19:01:54 [INFO] == end: 2 OK / 1 FAILED / 0 SKIPPED ==

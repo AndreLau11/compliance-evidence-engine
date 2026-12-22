@@ -1,22 +1,99 @@
 {
     "schemaVersion":  1,
     "controlId":  "CTRL-004",
-    "controlName":  "Backups: freshness of the latest recovery points",
+    "controlName":  "Respaldos: frescura de los últimos puntos de recuperación",
+    "baseControlId":  "CTRL-004",
+    "accountId":  "",
     "framework":  "ISO 27001:2022 A.8.13",
-    "owner":  "Infrastructure team",
+    "owner":  "Equipo de Infraestructura",
     "period":  "2026-10-01",
     "runDate":  "2026-10-02",
-    "startedUtc":  "2026-12-21T19:01:54Z",
-    "finishedUtc":  "2026-12-21T19:01:54Z",
+    "startedUtc":  "2026-10-02T12:00:00Z",
+    "finishedUtc":  "2026-10-02T12:00:00Z",
     "collector":  {
                       "name":  "backup-verification",
                       "version":  "1.0.0"
                   },
-    "runner":  "ComplianceEvidence/1.0.0 PowerShell/5.1",
+    "runner":  "ComplianceEvidence/2.0.0 PowerShell/5.1",
     "result":  "OK",
     "error":  "",
-    "summary":  "5 resource(s): 1 stale (\u003e36 h), 1 without recovery point; 0 failed job(s) in 2026-10",
-    "findings":  2,
+    "summary":  "5 resource(s): 1 stale (\u003e36 h), 0 without recovery point; 0 failed job(s) in 2026-10",
+    "findings":  1,
+    "metrics":  {
+                    "coveragePct":  80,
+                    "failedJobs":  0,
+                    "noBackup":  0,
+                    "resources":  5,
+                    "stale":  1
+                },
+    "verdict":  {
+                    "status":  "Parcial",
+                    "symbol":  "⚠️",
+                    "label":  "Parcial",
+                    "rules":  [
+                                  {
+                                      "rule":  "cobertura \u003e= 75%",
+                                      "expected":  75,
+                                      "actual":  80,
+                                      "passed":  true,
+                                      "onFail":  "NoCumple"
+                                  },
+                                  {
+                                      "rule":  "hallazgos critical \u003c= 0",
+                                      "expected":  0,
+                                      "actual":  0,
+                                      "passed":  true,
+                                      "onFail":  "NoCumple"
+                                  },
+                                  {
+                                      "rule":  "hallazgos \u003c= 0",
+                                      "expected":  0,
+                                      "actual":  1,
+                                      "passed":  false,
+                                      "onFail":  "Parcial"
+                                  }
+                              ],
+                    "evaluatedUtc":  "2026-10-02T12:00:00Z",
+                    "findingsNet":  1,
+                    "findingsExcepted":  0,
+                    "excepted":  [
+
+                                 ]
+                },
+    "validity":  {
+                     "frequency":  "Daily",
+                     "intervalEnd":  "2026-10-03",
+                     "graceDays":  1,
+                     "validUntil":  "2026-10-04"
+                 },
+    "frameworks":  {
+                       "iso27001":  [
+                                        "A.8.13"
+                                    ],
+                       "soc2":  [
+                                    "A1.2",
+                                    "A1.3"
+                                ],
+                       "nistcsf":  [
+                                       "PR.DS-11"
+                                   ],
+                       "cisaws":  [
+
+                                  ]
+                   },
+    "diff":  {
+                 "previous":  "",
+                 "new":  1,
+                 "resolved":  0,
+                 "persistent":  0,
+                 "worsened":  0,
+                 "note":  "primera evidencia del control"
+             },
+    "chain":  {
+                  "sequence":  4,
+                  "previousManifestSha256":  "7d5f8a26c85043f00aaee099b4216b8e6b6c9ef5cbc4998bdb6cddb2984c6d22",
+                  "previousFolder":  "evidence/CTRL-004/2026-10-01"
+              },
     "files":  [
                   {
                       "path":  "backup-failed-jobs.csv",
@@ -25,13 +102,18 @@
                   },
                   {
                       "path":  "backup-last-recovery-points.csv",
-                      "bytes":  448,
-                      "sha256":  "3bd96b2974c88f5be860e9aed46fe164ac1c3daf33c634a96ec0b418489e35f3"
+                      "bytes":  465,
+                      "sha256":  "90895f7035e6108dc6ef17e770c3a66540c4f63c0abb9285e6f8da3e4800b189"
+                  },
+                  {
+                      "path":  "findings.json",
+                      "bytes":  624,
+                      "sha256":  "b1071d4cf6a67d9a8755a89d382c79b9e576e6a93ce0b9017f1fa9b5199cdf13"
                   },
                   {
                       "path":  "summary.md",
-                      "bytes":  652,
-                      "sha256":  "037d1fa6cc0dbcf25a8ff83c3335ef05e30c6b2af5aa542f318d4c208e7cb0fb"
+                      "bytes":  667,
+                      "sha256":  "a895be61611729291e4c1c055d74b73687c019325f3f4e7fcc4d93b2bb9911b4"
                   }
               ]
 }

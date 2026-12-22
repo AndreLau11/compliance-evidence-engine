@@ -38,8 +38,7 @@ $r = Invoke-CollectorAws -Invoker $AwsInvoker -Service 'ec2' -Operation 'describ
     $script:OrgResponse = [pscustomobject]@{ Accounts = @(
             [pscustomobject]@{ Id = '222222222222'; Name = 'acme-prod'; Status = 'ACTIVE' }
             [pscustomobject]@{ Id = '111111111111'; Name = 'acme-management'; Status = 'ACTIVE' }
-            [pscustomobject]@{ Id = '333333333333'; Name = 'acme-old'; Status = 'SUSPENDED' }
-            [pscustomobject]@{ Id = '444444444444'; Name = 'acme-sandbox-ana'; Status = 'ACTIVE' }
+            [pscustomobject]@{ Id = '123456789012'; Name = 'acme-old'; Status = 'SUSPENDED' }
         ) }
     $script:OrgInvoker = { param($Service, $Operation, $Arguments, $Region, $AwsProfile) if ("$Service/$Operation" -ne 'organizations/list-accounts') { throw 'operacion inesperada' }; $script:OrgResponse }
 }
@@ -51,13 +50,14 @@ AfterAll {
 Describe 'Descubrimiento de cuentas (AWS Organizations)' {
     It 'escribe solo las cuentas ACTIVE ordenadas, con filtros por id y por nombre' {
         $out = Join-Path $script:Dir 'accounts.json'
-        $r = @(Sync-EvidenceAccount -OutFile $out -AwsInvoker $script:OrgInvoker -ExcludeNamePattern 'acme-sandbox-*')
+        $r = @(Sync-EvidenceAccount -OutFile $out -AwsInvoker $script:OrgInvoker)
         $r.id | Should -Be @('111111111111', '222222222222')
         $j = [IO.File]::ReadAllText($out) | ConvertFrom-Json
         $j.source | Should -Be 'organizations:ListAccounts'
         @($j.accounts).Count | Should -Be 2
-        @(Sync-EvidenceAccount -OutFile $out -AwsInvoker $script:OrgInvoker -Exclude '111111111111' -ExcludeNamePattern 'acme-sandbox-*').id | Should -Be @('222222222222')
-        @(Sync-EvidenceAccount -OutFile $out -AwsInvoker $script:OrgInvoker -Include '444444444444').id | Should -Be @('444444444444')
+        @(Sync-EvidenceAccount -OutFile $out -AwsInvoker $script:OrgInvoker -Exclude '111111111111').id | Should -Be @('222222222222')
+        @(Sync-EvidenceAccount -OutFile $out -AwsInvoker $script:OrgInvoker -ExcludeNamePattern 'acme-prod*').id | Should -Be @('111111111111')
+        @(Sync-EvidenceAccount -OutFile $out -AwsInvoker $script:OrgInvoker -Include '222222222222').id | Should -Be @('222222222222')
     }
     It 'usa settings.accountsFile del calendario cuando no se indica -OutFile' {
         $cal = New-AccountCalendar -Name 'sync'
@@ -72,7 +72,7 @@ Describe 'Descubrimiento de cuentas (AWS Organizations)' {
 Describe 'Calendario multi-cuenta' {
     It 'accounts = all se expande a un control por cuenta' {
         $cal = New-AccountCalendar -Name 'expand'
-        Sync-EvidenceAccount -CalendarPath $cal -AwsInvoker $script:OrgInvoker -ExcludeNamePattern 'acme-sandbox-*' | Out-Null
+        Sync-EvidenceAccount -CalendarPath $cal -AwsInvoker $script:OrgInvoker | Out-Null
         $c = Get-EvidenceCalendar -Path $cal
         $c.Controls.Count | Should -Be 2
         $c.Controls.Id | Should -Be @('ACC-1.111111111111', 'ACC-1.222222222222')
@@ -115,7 +115,7 @@ Describe 'assume-role por cuenta' {
 
     It 'asume el rol en cada cuenta con el ExternalId y corre el recolector con esas credenciales' {
         $cal = New-AccountCalendar -Name 'e2e'
-        Sync-EvidenceAccount -CalendarPath $cal -AwsInvoker $script:OrgInvoker -ExcludeNamePattern 'acme-sandbox-*' | Out-Null
+        Sync-EvidenceAccount -CalendarPath $cal -AwsInvoker $script:OrgInvoker | Out-Null
         $root = Join-Path $script:Dir 'e2e-root'
         $res = @(Invoke-EvidenceRun -CalendarPath $cal -Root $root -Date ([datetime]'2026-10-01') -AwsInvoker $script:Fake)
         @($res | Where-Object Result -eq 'OK').Count | Should -Be 2

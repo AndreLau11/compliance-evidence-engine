@@ -1,27 +1,127 @@
 {
     "schemaVersion":  1,
     "controlId":  "CTRL-001",
-    "controlName":  "IAM credentials unused for more than 90 days",
+    "controlName":  "Credenciales IAM sin uso por más de 90 días",
+    "baseControlId":  "CTRL-001",
+    "accountId":  "",
     "framework":  "ISO 27001:2022 A.5.18",
-    "owner":  "Security team",
+    "owner":  "Equipo de Seguridad",
     "period":  "2026-10",
     "runDate":  "2026-10-01",
-    "startedUtc":  "2026-12-21T19:01:53Z",
-    "finishedUtc":  "2026-12-21T19:01:54Z",
+    "startedUtc":  "2026-10-01T12:00:00Z",
+    "finishedUtc":  "2026-10-01T12:00:00Z",
     "collector":  {
                       "name":  "iam-unused-credentials",
                       "version":  "1.0.0"
                   },
-    "runner":  "ComplianceEvidence/1.0.0 PowerShell/5.1",
+    "runner":  "ComplianceEvidence/2.0.0 PowerShell/5.1",
     "result":  "OK",
     "error":  "",
     "summary":  "4 unused credential(s) older than 90 days across 4 of 6 user(s) reviewed",
     "findings":  4,
+    "metrics":  {
+                    "coveragePct":  33.3,
+                    "usersAffected":  4,
+                    "usersReviewed":  6
+                },
+    "verdict":  {
+                    "status":  "Cumple",
+                    "symbol":  "✅",
+                    "label":  "Cumple",
+                    "rules":  [
+                                  {
+                                      "rule":  "hallazgos critical/high \u003c= 0",
+                                      "expected":  0,
+                                      "actual":  0,
+                                      "passed":  true,
+                                      "onFail":  "NoCumple"
+                                  },
+                                  {
+                                      "rule":  "hallazgos \u003c= 0",
+                                      "expected":  0,
+                                      "actual":  0,
+                                      "passed":  true,
+                                      "onFail":  "Parcial"
+                                  }
+                              ],
+                    "evaluatedUtc":  "2026-10-01T12:00:00Z",
+                    "findingsNet":  0,
+                    "findingsExcepted":  4,
+                    "excepted":  [
+                                     {
+                                         "key":  "bob|console-password-unused",
+                                         "severity":  "high",
+                                         "approver":  "Ana Pérez",
+                                         "expires":  "2026-10-05"
+                                     },
+                                     {
+                                         "key":  "ci-deployer|access-key-1-unused",
+                                         "severity":  "high",
+                                         "approver":  "Ana Pérez",
+                                         "expires":  "2026-12-31"
+                                     },
+                                     {
+                                         "key":  "contractor-erin|console-password-unused",
+                                         "severity":  "medium",
+                                         "approver":  "Ana Pérez",
+                                         "expires":  "2027-03-31"
+                                     },
+                                     {
+                                         "key":  "svc-backup|access-key-1-unused",
+                                         "severity":  "medium",
+                                         "approver":  "Ana Pérez",
+                                         "expires":  "2026-10-05"
+                                     }
+                                 ]
+                },
+    "validity":  {
+                     "frequency":  "Monthly",
+                     "intervalEnd":  "2026-11-01",
+                     "graceDays":  5,
+                     "validUntil":  "2026-11-06"
+                 },
+    "frameworks":  {
+                       "iso27001":  [
+                                        "A.5.16",
+                                        "A.5.18",
+                                        "A.8.2"
+                                    ],
+                       "soc2":  [
+                                    "CC6.1",
+                                    "CC6.2",
+                                    "CC6.3"
+                                ],
+                       "nistcsf":  [
+                                       "PR.AA-01",
+                                       "PR.AA-05"
+                                   ],
+                       "cisaws":  [
+                                      "1.12"
+                                  ]
+                   },
+    "diff":  {
+                 "previous":  "",
+                 "new":  4,
+                 "resolved":  0,
+                 "persistent":  0,
+                 "worsened":  0,
+                 "note":  "primera evidencia del control"
+             },
+    "chain":  {
+                  "sequence":  1,
+                  "previousManifestSha256":  "0000000000000000000000000000000000000000000000000000000000000000",
+                  "previousFolder":  ""
+              },
     "files":  [
                   {
                       "path":  "credential-report.raw.csv",
                       "bytes":  1100,
                       "sha256":  "1047700bdd46f48cd8d5bd38bcb4c987044a76e5d76384361a8851e9908cdda1"
+                  },
+                  {
+                      "path":  "findings.json",
+                      "bytes":  1535,
+                      "sha256":  "bdf64c33d2d6cd3177d3217468d0591aff1092cfaae7d4138ebce277d1194d20"
                   },
                   {
                       "path":  "iam-unused-credentials.csv",

@@ -1,4 +1,6 @@
 ControlId,Resource,Finding,Reason,Requester,Approver,Created,Expires
+CTRL-001,bob,console-password-unused,Licencia prolongada autorizada por Recursos Humanos,Luis Gómez,Ana Pérez,2026-09-20,2026-10-05
 CTRL-001,svc-backup,access-key-1-unused,Llave de un job anual de respaldo; se rotará con el cambio de proveedor,Luis Gómez,Ana Pérez,2026-09-15,2026-10-05
+CTRL-001,ci-deployer,access-key-1-unused,Llave de respaldo del pipeline; se elimina en la migración (ticket SEC-114),Luis Gómez,Ana Pérez,2026-09-10,2026-12-31
 CTRL-001,contractor-*,*,Contratista con acceso estacional documentado en el contrato,Luis Gómez,Ana Pérez,2026-09-01,2027-03-31
-CTRL-003,us-east-1/web-legacy,key-needs-rotation,Migración a ed25519 en curso (ticket SEC-101),Luis Gómez,Luis Gómez,2026-09-20,2026-12-31
+CTRL-003,us-east-1/web-legacy,key-needs-rotation,Migración a ed25519 en curso (ticket SEC-101); inválida: quien solicita no puede aprobar,Luis Gómez,Luis Gómez,2026-09-20,2026-12-31

@@ -71,7 +71,7 @@
       "validity": { "graceDays": 1 },
       "verdict": {
         "rules": [
-          { "type": "minCoveragePct", "value": 95, "onFail": "noCumple" },
+          { "type": "minCoveragePct", "value": 75, "onFail": "noCumple" },
           { "type": "maxFindings", "severity": ["critical"], "value": 0, "onFail": "noCumple" },
           { "type": "maxFindings", "value": 0, "onFail": "parcial" }
         ]
