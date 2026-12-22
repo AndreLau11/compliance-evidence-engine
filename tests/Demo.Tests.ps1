@@ -1,4 +1,18 @@
 ﻿BeforeAll {
+    # JSON canonico (claves ordenadas): 5.1 y 7 escriben las mismas claves en distinto orden.
+    function ConvertTo-CanonicalJson($o) {
+        if ($null -eq $o) { return 'null' }
+        if ($o -is [string]) { return (ConvertTo-Json -InputObject $o -Compress) }
+        if ($o -is [System.Management.Automation.PSCustomObject]) {
+            $parts = foreach ($n in @($o.PSObject.Properties.Name | Sort-Object)) { (ConvertTo-Json -InputObject $n -Compress) + ':' + (ConvertTo-CanonicalJson $o.$n) }
+            return '{' + (@($parts) -join ',') + '}'
+        }
+        if ($o -is [System.Collections.IEnumerable]) {
+            $items = foreach ($x in $o) { ConvertTo-CanonicalJson $x }
+            return '[' + (@($items) -join ',') + ']'
+        }
+        return (ConvertTo-Json -InputObject $o -Compress)
+    }
     . (Join-Path $PSScriptRoot 'TestHelpers.ps1')
     $script:Env = Enter-IsolatedEnvironment
     Import-Module $script:ModulePath -Force
@@ -35,9 +49,9 @@ Describe 'Demo and committed sample' {
             $other = Join-Path $fresh $rel
             Test-Path -LiteralPath $other | Should -BeTrue -Because $rel
             if ($f.Name -eq 'findings.json') {
-                # el formato del JSON difiere entre Windows PowerShell 5.1 y 7: se compara el contenido
-                $a = [IO.File]::ReadAllText($f.FullName) | ConvertFrom-Json | ConvertTo-Json -Depth 8 -Compress
-                $b = [IO.File]::ReadAllText($other) | ConvertFrom-Json | ConvertTo-Json -Depth 8 -Compress
+                # el formato y el orden de claves del JSON difieren entre Windows PowerShell 5.1 y 7: se compara el contenido canonico
+                $a = ConvertTo-CanonicalJson ([IO.File]::ReadAllText($f.FullName) | ConvertFrom-Json)
+                $b = ConvertTo-CanonicalJson ([IO.File]::ReadAllText($other) | ConvertFrom-Json)
                 $b | Should -Be $a -Because $rel
             } else {
                 (Get-FileHash -LiteralPath $other -Algorithm SHA256).Hash | Should -Be (Get-FileHash -LiteralPath $f.FullName -Algorithm SHA256).Hash -Because $rel
