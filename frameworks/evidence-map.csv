@@ -1,0 +1,5 @@
+Collector,ISO27001,SOC2,NISTCSF,CISAWS
+iam-unused-credentials,A.5.16;A.5.18;A.8.2,CC6.1;CC6.2;CC6.3,PR.AA-01;PR.AA-05,1.12
+backup-verification,A.8.13,A1.2;A1.3,PR.DS-11,
+ec2-keypairs-inventory,A.5.17;A.8.24,CC6.1,PR.AA-01,
+access-review-aws-iam,A.5.15;A.5.18;A.8.2,CC6.2;CC6.3,PR.AA-05,

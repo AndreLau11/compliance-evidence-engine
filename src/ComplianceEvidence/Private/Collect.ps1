@@ -89,6 +89,8 @@ function Invoke-CeeControl {
     $verdict['excepted'] = @($split.Excepted | ForEach-Object { [ordered]@{ key = $_.key; severity = $_.severity; approver = $_.exceptionApprover; expires = $_.exceptionExpires } })
 
     $validity = Get-CeeValidity -Control $Control -RunDate $Date -Settings $settings
+    $fwFiles = Get-CeeFrameworkFiles -Settings $settings -BaseDir $baseDir
+    $fw = Get-CeeControlFrameworks -Control $Control -Map (Import-CeeFrameworkMap -Path $fwFiles.Map) -CollectorName $collectorName
 
     $manifest = [ordered]@{
         schemaVersion = 1
@@ -109,6 +111,7 @@ function Invoke-CeeControl {
         metrics       = $metrics
         verdict       = $verdict
         validity      = $validity
+        frameworks    = $fw
         files         = $files
     }
     Write-CeeJson -Path (Join-Path $folder 'manifest.json') -Object $manifest

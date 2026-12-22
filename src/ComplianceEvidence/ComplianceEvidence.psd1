@@ -1,4 +1,4 @@
-@{
+﻿@{
     RootModule            = 'ComplianceEvidence.psm1'
     ModuleVersion         = '2.0.0'
     GUID                  = '3f6a2c1e-8b4d-4e0a-9c57-6d2b1a7e4f90'
@@ -17,6 +17,7 @@
         'Get-EvidenceEffectiveness'
         'Get-EvidenceException'
         'Get-EvidenceValidity'
+        'Get-EvidenceFrameworkCoverage'
         'New-EvidenceIndex'
         'Send-EvidenceNotification'
         'Install-EvidenceSchedule'
