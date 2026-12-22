@@ -53,7 +53,7 @@ $aws = {
     switch ($key) {
         'iam/generate-credential-report' { return ([pscustomobject]@{ State = 'COMPLETE' }) }
         'iam/get-credential-report' {
-            $d = { param([int]$ago) ([datetime]'2026-10-01T00:00:00Z').AddDays(-$ago).ToString('yyyy-MM-ddTHH:mm:ssZ') }
+            $d = { param([int]$ago) ([datetime]'2026-10-01T00:00:00').AddDays(-$ago).ToString('yyyy-MM-ddTHH:mm:ssZ') }
             $rows = @(
                 'user,arn,user_creation_time,password_enabled,password_last_used,password_last_changed,access_key_1_active,access_key_1_last_rotated,access_key_1_last_used_date,access_key_2_active,access_key_2_last_rotated,access_key_2_last_used_date'
                 "<root_account>,root,$(& $d 900),not_supported,$(& $d 300),not_supported,false,N/A,N/A,false,N/A,N/A"

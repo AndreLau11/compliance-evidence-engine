@@ -108,4 +108,4 @@ $items = @($rows | ForEach-Object {
         [pscustomobject]@{ Resource = $_.User; Finding = ($_.Credential + '-unused'); Severity = $sev; Detail = $_.Reason }
     })
 $coverage = 100; if ($reviewed -gt 0) { $coverage = [math]::Round(100 * ($reviewed - $usersAffected) / $reviewed, 1) }
-[pscustomobject]@{ Summary = $summary; Findings = $rows.Count; FindingItems = $items; Metrics = @{ usersReviewed = $reviewed; usersAffected = $usersAffected; coveragePct = $coverage } }
+[pscustomobject]@{ Summary = $summary; Findings = $rows.Count; FindingItems = $items; Metrics = [ordered]@{ usersReviewed = $reviewed; usersAffected = $usersAffected; coveragePct = $coverage } }

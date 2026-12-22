@@ -4,12 +4,12 @@ Generated: 2026-10-06 | Evidence folders: **6** | Run OK: **5** | Run FAILED: **
 
 | Date | Control | Name | Period | Result | Findings | Integrity | Files | Manifest SHA-256 |
 |---|---|---|---|---|---|---|---|---|
-| 2026-10-02_2 | CTRL-004 | Respaldos: frescura de los últimos puntos de recuperación | 2026-10-02 | OK | 0 | Valid | 4 | `b1f0e7430fac8a06` |
-| 2026-10-02 | CTRL-002 | Respaldos: trabajos fallidos del mes anterior | 2026-10 | OK | 2 | Valid | 4 | `2ec52a783dea321e` |
-| 2026-10-02 | CTRL-004 | Respaldos: frescura de los últimos puntos de recuperación | 2026-10-01 | OK | 1 | Valid | 4 | `f987dc2042c12049` |
-| 2026-10-01 | CTRL-001 | Credenciales IAM sin uso por más de 90 días | 2026-10 | OK | 4 | Valid | 4 | `c97792b5e73825f4` |
-| 2026-10-01 | CTRL-003 | Inventario de llaves SSH de EC2 | 2026-Q4 | OK | 2 | Valid | 3 | `e422ba3721d91e3d` |
-| 2026-10-01 | CTRL-004 | Respaldos: frescura de los últimos puntos de recuperación | 2026-10-01 | FAILED |  | Valid | 0 | `7d5f8a26c85043f0` |
+| 2026-10-02_2 | CTRL-004 | Respaldos: frescura de los últimos puntos de recuperación | 2026-10-02 | OK | 0 | Valid | 4 | `9bb433e737bdff94` |
+| 2026-10-02 | CTRL-002 | Respaldos: trabajos fallidos del mes anterior | 2026-10 | OK | 2 | Valid | 4 | `fc93ea97ef03f61b` |
+| 2026-10-02 | CTRL-004 | Respaldos: frescura de los últimos puntos de recuperación | 2026-10-01 | OK | 1 | Valid | 4 | `8c33464728b391be` |
+| 2026-10-01 | CTRL-001 | Credenciales IAM sin uso por más de 90 días | 2026-10 | OK | 4 | Valid | 4 | `5e7debbfd143420e` |
+| 2026-10-01 | CTRL-003 | Inventario de llaves SSH de EC2 | 2026-Q4 | OK | 2 | Valid | 3 | `9db138caa54d3f40` |
+| 2026-10-01 | CTRL-004 | Respaldos: frescura de los últimos puntos de recuperación | 2026-10-01 | FAILED |  | Valid | 0 | `ef55e03d3bced9e5` |
 
 ## File hashes (SHA-256)
 
@@ -44,17 +44,17 @@ Generated: 2026-10-06 | Evidence folders: **6** | Run OK: **5** | Run FAILED: **
 
 | File | Bytes | SHA-256 |
 |---|---|---|
-| credential-report.raw.csv | 1100 | `1047700bdd46f48cd8d5bd38bcb4c987044a76e5d76384361a8851e9908cdda1` |
+| credential-report.raw.csv | 1100 | `72a78b089b46b40c262a2db58d1775194d4a5635808437bb438269143507705c` |
 | findings.json | 1535 | `bdf64c33d2d6cd3177d3217468d0591aff1092cfaae7d4138ebce277d1194d20` |
-| iam-unused-credentials.csv | 357 | `8cab0adb8c23aeb86c4c3f757952c1da60c68860134611fed46bf383c4b6281c` |
-| summary.md | 558 | `407eabca19b8905d6e1f301c99a3708cadc285ed3acfc63d97ce519bce6a3efe` |
+| iam-unused-credentials.csv | 357 | `5e0cdb3016d2b40b33d3099f6f38409d0304463fd42de78657014f3125d6917d` |
+| summary.md | 558 | `ef97d6ff075f45281811a69b4eca6e56434721150225ee803ff4b1b457c6557b` |
 
 ### CTRL-003 - Inventario de llaves SSH de EC2 (2026-10-01) - Valid
 
 | File | Bytes | SHA-256 |
 |---|---|---|
 | ec2-keypairs.csv | 401 | `cee36a6d64e64cf5b977919f5679607971d1c6ea0c636326faec239b7f3b3d43` |
-| findings.json | 772 | `754fab695b61d799519e531d57ef1191af291b9f54370959aea9acc009d4ebd9` |
+| findings.json | 770 | `3fa75318f52a26c1c7ad83e5bb01c369c9f16a9fcea0892011fbbe1e85fcfea1` |
 | summary.md | 507 | `20f9ee943eef28693ccdd9fdf3142488f6600c5fa51322d157899474ce48f156` |
 
 ### CTRL-004 - Respaldos: frescura de los últimos puntos de recuperación (2026-10-01) - Valid

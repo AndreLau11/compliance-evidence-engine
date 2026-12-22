@@ -20,7 +20,7 @@
     "summary":  "4 key pair(s) in 2 region(s): 1 to rotate (in use, \u003e365 d), 1 orphan candidate(s), 0 region error(s)",
     "findings":  2,
     "metrics":  {
-                    "4":  null
+                    "4":  50
                 },
     "verdict":  {
                     "status":  "NoCumple",
@@ -80,7 +80,7 @@
              },
     "chain":  {
                   "sequence":  2,
-                  "previousManifestSha256":  "c97792b5e73825f4288b9316d2785d611f924fb6e906703457367a5f5f98098b",
+                  "previousManifestSha256":  "5e7debbfd143420e95ddde674538b0630d721967f083272e9a67ce6197ab11a5",
                   "previousFolder":  "evidence/CTRL-001/2026-10-01"
               },
     "files":  [
@@ -91,8 +91,8 @@
                   },
                   {
                       "path":  "findings.json",
-                      "bytes":  772,
-                      "sha256":  "754fab695b61d799519e531d57ef1191af291b9f54370959aea9acc009d4ebd9"
+                      "bytes":  770,
+                      "sha256":  "3fa75318f52a26c1c7ad83e5bb01c369c9f16a9fcea0892011fbbe1e85fcfea1"
                   },
                   {
                       "path":  "summary.md",

@@ -84,7 +84,7 @@
              },
     "chain":  {
                   "sequence":  5,
-                  "previousManifestSha256":  "f987dc2042c12049e80dcbb2df880b12e8bef05d91f10b80e852dc3bb3193bf6",
+                  "previousManifestSha256":  "8c33464728b391beb6c14636599e6096cdddc10abb8c1de777a4e1bd43a77d9e",
                   "previousFolder":  "evidence/CTRL-004/2026-10-02"
               },
     "files":  [

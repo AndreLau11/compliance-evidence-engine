@@ -73,7 +73,7 @@
              },
     "chain":  {
                   "sequence":  3,
-                  "previousManifestSha256":  "e422ba3721d91e3dda83491583382f37f3c28e2d0efcc23fe53ea12a417cc44f",
+                  "previousManifestSha256":  "9db138caa54d3f401a4fb120ff3ad60712e81c520106d544e3a98b7e19bbe69d",
                   "previousFolder":  "evidence/CTRL-003/2026-10-01"
               },
     "files":  [

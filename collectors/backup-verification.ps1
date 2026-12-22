@@ -118,4 +118,4 @@ foreach ($x in $pointRows) {
 foreach ($j in $jobRows) { [void]$items.Add([pscustomobject]@{ Resource = ('{0}/{1}' -f $j.Resource, $j.JobId); Finding = 'backup-job-failed'; Severity = 'high'; Detail = $j.Message }) }
 $fresh = @($pointRows | Where-Object { $_.Status -eq 'OK' }).Count
 $coverage = 100; if ($pointRows.Count -gt 0) { $coverage = [math]::Round(100 * $fresh / $pointRows.Count, 1) }
-[pscustomobject]@{ Summary = $summary; Findings = $findings; FindingItems = @($items.ToArray()); Metrics = @{ resources = $pointRows.Count; stale = $stale; noBackup = $none; failedJobs = $jobRows.Count; coveragePct = $coverage } }
+[pscustomobject]@{ Summary = $summary; Findings = $findings; FindingItems = @($items.ToArray()); Metrics = [ordered]@{ resources = $pointRows.Count; stale = $stale; noBackup = $none; failedJobs = $jobRows.Count; coveragePct = $coverage } }

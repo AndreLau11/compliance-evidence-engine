@@ -109,4 +109,4 @@ $items = @($sorted | Where-Object { $_.Status -in @('ROTATE', 'ORPHAN_CANDIDATE'
         [pscustomobject]@{ Resource = $res; Finding = $code; Severity = $sev; Detail = ('{0} {1}' -f $_.AgeDays, $_.Detail).Trim() }
     })
 $coverage = 100; if ($total -gt 0) { $coverage = [math]::Round(100 * ($total - $rotate - $orphan) / $total, 1) }
-[pscustomobject]@{ Summary = $summary; Findings = ($rotate + $orphan + $errs); FindingItems = $items; Metrics = @{ keys = $total; toRotate = $rotate; orphans = $orphan; regionErrors = $errs; coveragePct = $coverage } }
+[pscustomobject]@{ Summary = $summary; Findings = ($rotate + $orphan + $errs); FindingItems = $items; Metrics = [ordered]@{ keys = $total; toRotate = $rotate; orphans = $orphan; regionErrors = $errs; coveragePct = $coverage } }

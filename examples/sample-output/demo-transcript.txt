@@ -117,10 +117,10 @@ ControlId Date       PreviousDate NewCount ResolvedCount PersistentCount Coverag
 CTRL-004  2026-10-02 2026-10-02          0             1               0               20     False
 
 == cadena de custodia: cada manifiesto lleva el SHA-256 del anterior ==
-cadena: Valid, 6 eslabones, cabeza b1f0e7430fac8a06
+cadena: Valid, 6 eslabones, cabeza 9bb433e737bdff94
 copia con un manifiesto editado: Broken -> BROKEN: el manifiesto anterior (secuencia 1) cambió: el hash no coincide [CTRL-003/2026-10-01]
 
 == reporte y paquete para el auditor ==
 reporte: report/report.md y report/report.html (periodo 2026-10)
-paquete: 6 evidencias, 32 archivos en el zip, cadena Valid, SHA-256 del zip c7bcbf13650ce973...
+paquete: 6 evidencias, 32 archivos en el zip, cadena Valid, SHA-256 del zip 2cb86d4c4882c05c...
   incluye: report.html, verdicts.csv, framework-coverage.csv, chain.csv, LEEME-auditor.md, package-manifest.json

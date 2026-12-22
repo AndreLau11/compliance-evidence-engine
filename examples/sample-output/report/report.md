@@ -114,5 +114,5 @@ _El mapeo evidencia -> referencia es referencial (frameworks/evidence-map.csv) y
 
 ## Cadena de custodia
 
-- Estado: **Valid**, eslabones: 6, cabeza (SHA-256 del último manifiesto): `b1f0e7430fac8a06fbbcd807246807f10775bd3474f71c3de5119b19667878e7`
+- Estado: **Valid**, eslabones: 6, cabeza (SHA-256 del último manifiesto): `9bb433e737bdff94592273c1f7e0f36b05e213579072138c0052041e3e40ed21`
 - Verificar: `Test-EvidenceChain -Root <raíz> -Deep` (recalcula los hashes de todos los archivos y la cadena entre manifiestos).
